@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Signal Hunter — شکارچی سیگنال</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="%2300ff9d" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="%2300ff9d"/><line x1="16" y1="16" x2="25" y2="9" stroke="%2300ff9d" stroke-width="2"/></svg>'>
+<style>
+/* ============================================================
+   SIGNAL HUNTER — استایل سراسری
+   تم: مرکز کنترل راداری | سبز فسفری، فیروزه‌ای، قرمز
+   ============================================================ */
+:root{
+  --bg:#010604;
+  --green:#00ff9d;
+  --green2:#8dffcf;
+  --cyan:#1fd8ff;
+  --red:#ff3b4e;
+  --amber:#ffb02e;
+  --magenta:#ff4bd8;
+  --panel:rgba(3,20,14,.88);
+  --panel2:rgba(2,13,9,.94);
+  --line:rgba(0,255,157,.22);
+  --line-strong:rgba(0,255,157,.5);
+  --text:#c9ffe8;
+  --dim:#63a487;
+  --glow:0 0 8px rgba(0,255,157,.35);
+  --danger-glow:0 0 10px rgba(255,59,78,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 750px at 50% 28%, #05271c 0%, #02100a 48%, #010604 100%);
+  color:var(--text);
+  font-family:'Vazirmatn','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;
+  font-size:14px;
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+}
+button{font-family:inherit;}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;}
+
+/* ---------- لایه‌های اثر CRT ---------- */
+#fxScan{position:fixed;inset:0;pointer-events:none;z-index:90;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.15) 2px 4px);}
+#fxVig{position:fixed;inset:0;pointer-events:none;z-index:91;
+  background:radial-gradient(115% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%);}
+#fxFlash{position:fixed;inset:0;pointer-events:none;z-index:92;background:#ff2030;opacity:0;transition:opacity .55s ease;}
+body.hit #fxFlash{opacity:.3;transition:opacity .04s;}
+body.critical #fxVig{background:radial-gradient(115% 90% at 50% 45%,transparent 42%,rgba(255,25,45,.4) 100%);animation:doomPulse 1.3s ease-in-out infinite;}
+@keyframes doomPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* ---------- دکمه‌ها ---------- */
+.btn{
+  background:rgba(0,255,157,.05);border:1px solid var(--line);color:var(--green);
+  padding:9px 16px;cursor:pointer;letter-spacing:.2px;font-size:14px;border-radius:3px;
+  transition:background .15s,border-color .15s,box-shadow .15s,transform .08s;
+  position:relative;min-height:38px;
+}
+.btn:hover:not(:disabled){background:rgba(0,255,157,.13);border-color:var(--line-strong);box-shadow:var(--glow),inset 0 0 14px rgba(0,255,157,.06);}
+.btn:active:not(:disabled){transform:translateY(1px);}
+.btn:disabled{opacity:.32;cursor:not-allowed;}
+.btn.primary{background:rgba(0,255,157,.16);border-color:var(--green);color:#eafff4;font-weight:bold;box-shadow:0 0 14px rgba(0,255,157,.22);}
+.btn.primary:hover:not(:disabled){box-shadow:0 0 24px rgba(0,255,157,.45);}
+.btn.big{padding:13px 34px;font-size:17px;}
+.btn.danger{color:var(--red);border-color:rgba(255,59,78,.4);background:rgba(255,59,78,.06);}
+.btn.danger:hover:not(:disabled){background:rgba(255,59,78,.16);border-color:var(--red);box-shadow:var(--danger-glow);}
+.btn.warn{color:var(--amber);border-color:rgba(255,176,46,.4);background:rgba(255,176,46,.05);}
+.btn.warn:hover:not(:disabled){background:rgba(255,176,46,.14);box-shadow:0 0 10px rgba(255,176,46,.3);}
+.btn.cyan{color:var(--cyan);border-color:rgba(31,216,255,.35);background:rgba(31,216,255,.05);}
+.btn.cyan:hover:not(:disabled){background:rgba(31,216,255,.13);box-shadow:0 0 10px rgba(31,216,255,.3);}
+.btn.slim{padding:5px 10px;min-height:30px;font-size:12.5px;}
+
+/* ---------- پنل‌های صنعتی ---------- */
+.panel{
+  position:relative;
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);
+  border-radius:4px;
+  box-shadow:inset 0 0 24px rgba(0,255,157,.045),0 2px 10px rgba(0,0,0,.45);
+  padding:10px 12px;
+}
+.panel::before,.panel::after{content:'';position:absolute;width:10px;height:10px;pointer-events:none;}
+.panel::before{top:-1px;inset-inline-start:-1px;border-top:1px solid var(--line-strong);border-inline-start:1px solid var(--line-strong);}
+.panel::after{bottom:-1px;inset-inline-end:-1px;border-bottom:1px solid var(--line-strong);border-inline-end:1px solid var(--line-strong);}
+.pHead{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;color:var(--dim);letter-spacing:.5px;
+  border-bottom:1px solid rgba(0,255,157,.14);padding-bottom:6px;margin-bottom:8px;
+}
+.pHead b{color:var(--green);font-weight:700;font-size:12.5px;}
+.pHead .stripe{flex:1;height:1px;background:repeating-linear-gradient(90deg,rgba(0,255,157,.35) 0 6px,transparent 6px 12px);opacity:.5;}
+
+/* ---------- اسکرول‌بار ---------- */
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.3);}
+::-webkit-scrollbar-thumb{background:rgba(0,255,157,.25);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,255,157,.45);}
+
+/* ============================================================
+   صفحه اصلی (منو)
+   ============================================================ */
+#menuScreen{position:absolute;inset:0;display:flex;overflow:hidden;}
+#menuRadar{position:absolute;inset:0;width:100%;height:100%;opacity:.5;}
+.menuInner{
+  margin:auto;position:relative;z-index:2;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  max-width:680px;width:100%;padding:20px;
+}
+.logoWrap{position:relative;padding:34px 30px 26px;direction:ltr;}
+.logoRing{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid rgba(0,255,157,.28);border-radius:50%;pointer-events:none;}
+.logoRing.r1{width:190px;height:190px;}
+.logoRing.r2{width:250px;height:250px;border-color:rgba(0,255,157,.14);}
+.logoRing.r3{width:310px;height:310px;border-color:rgba(0,255,157,.07);}
+.logoSweep{position:absolute;left:50%;top:50%;width:310px;height:310px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(0,255,157,.22) 0deg,rgba(0,255,157,0) 62deg,transparent 360deg);
+  animation:spin 4.2s linear infinite;filter:blur(1px);}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.logo{
+  position:relative;margin:0;font-size:clamp(34px,7vw,58px);font-weight:800;
+  letter-spacing:.28em;color:#eafff4;text-shadow:0 0 16px rgba(0,255,157,.85),0 0 44px rgba(0,255,157,.35);
+  animation:logoPulse 3.5s ease-in-out infinite;
+}
+.logo em{color:var(--green);font-style:normal;}
+@keyframes logoPulse{0%,100%{text-shadow:0 0 14px rgba(0,255,157,.7),0 0 40px rgba(0,255,157,.3)}50%{text-shadow:0 0 22px rgba(0,255,157,1),0 0 60px rgba(0,255,157,.45)}}
+.logoFa{color:var(--dim);font-size:14px;letter-spacing:1px;}
+.bestRow{
+  display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);
+  background:rgba(0,255,157,.06);border:1px solid var(--line);border-radius:3px;padding:7px 18px;
+}
+.bestRow b{color:var(--green);font-size:17px;text-shadow:var(--glow);}
+.diffLabel{font-size:12px;color:var(--dim);letter-spacing:1px;}
+.diffRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.diffBtn{
+  min-width:120px;padding:10px 14px;cursor:pointer;background:rgba(0,255,157,.04);
+  border:1px solid var(--line);border-radius:4px;color:var(--text);text-align:center;
+  transition:all .15s;
+}
+.diffBtn:hover{border-color:var(--line-strong);}
+.diffBtn.on{background:rgba(0,255,157,.14);border-color:var(--green);box-shadow:var(--glow);color:#eafff4;}
+.diffBtn .dName{font-size:15px;font-weight:700;display:block;margin-bottom:3px;}
+.diffBtn.on .dName{color:var(--green);}
+.diffBtn .dDesc{font-size:11px;color:var(--dim);display:block;}
+.menuActions{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:4px;}
+.menuActions .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.soundBox{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+  background:rgba(0,255,157,.05);border:1px dashed var(--line);border-radius:4px;padding:10px 16px;
+}
+.soundBox label{font-size:12px;color:var(--dim);}
+input[type=range]{accent-color:var(--green);width:170px;cursor:pointer;}
+.menuFoot{font-size:11px;color:rgba(99,164,135,.6);letter-spacing:.5px;}
+.hidden{display:none !important;}
+
+/* ============================================================
+   صفحه بازی
+   ============================================================ */
+#gameScreen{position:absolute;inset:0;display:flex;flex-direction:column;}
+#topbar{
+  display:flex;align-items:stretch;gap:8px;padding:7px 10px;
+  background:linear-gradient(180deg,rgba(2,16,11,.96),rgba(2,10,7,.9));
+  border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:5;
+}
+.chip{
+  display:flex;flex-direction:column;justify-content:center;gap:1px;
+  padding:3px 12px;border:1px solid rgba(0,255,157,.16);border-radius:3px;
+  background:rgba(0,255,157,.04);min-width:74px;
+}
+.chip .cl{font-size:10px;color:var(--dim);letter-spacing:.5px;}
+.chip .cv{font-size:15px;font-weight:700;color:var(--text);text-shadow:var(--glow);white-space:nowrap;}
+.chip.warn .cv{color:var(--amber);}
+.chip.bad .cv{color:var(--red);}
+#integrityChip{flex:1;min-width:150px;max-width:230px;}
+#integrityTrack{height:8px;background:rgba(0,0,0,.5);border:1px solid rgba(0,255,157,.2);border-radius:2px;overflow:hidden;margin-top:3px;}
+#integrityTrack i{display:block;height:100%;width:100%;background:var(--green);box-shadow:0 0 8px rgba(0,255,157,.6);transition:width .3s,background .3s;}
+.topBtns{display:flex;align-items:center;gap:6px;margin-inline-start:auto;}
+
+#gameGrid{flex:1;display:grid;grid-template-columns:332px 1fr;min-height:0;}
+#sidebar{display:flex;flex-direction:column;gap:8px;padding:8px;overflow-y:auto;min-height:0;border-inline-end:1px solid rgba(0,255,157,.12);background:rgba(1,8,5,.5);}
+#radarWrap{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0;background:radial-gradient(900px 700px at 50% 45%,rgba(2,32,22,.5),transparent 75%);}
+#radar{position:relative;cursor:crosshair;touch-action:none;box-shadow:0 0 40px rgba(0,255,157,.06);}
+#radarWrap.shake{animation:shake .45s ease;}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,4px)}}
+
+#radarHud{position:absolute;inset:0;pointer-events:none;font-size:11px;}
+#scanBearing{position:absolute;top:8px;inset-inline-start:12px;color:var(--dim);background:rgba(1,10,6,.65);border:1px solid rgba(0,255,157,.15);padding:3px 9px;border-radius:3px;}
+#scanBearing b{color:var(--green);}
+.legend{position:absolute;bottom:8px;inset-inline-start:12px;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:70%;}
+.legendItem{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:10.5px;background:rgba(1,10,6,.6);padding:2px 7px;border-radius:3px;border:1px solid rgba(0,255,157,.1);}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 6px currentColor;background:currentColor;}
+
+#waveBanner{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;z-index:6;
+}
+#waveBanner.show{animation:bannerIn 2.4s ease forwards;}
+#waveBanner .bt{font-size:clamp(30px,5vw,52px);font-weight:800;color:#eafff4;text-shadow:0 0 24px rgba(0,255,157,.9),0 0 70px rgba(0,255,157,.4);letter-spacing:2px;}
+#waveBanner .bs{font-size:15px;color:var(--green);margin-top:8px;text-shadow:var(--glow);}
+@keyframes bannerIn{0%{opacity:0;transform:scale(.92)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.03)}}
+
+/* ---------- پنل هدف انتخاب‌شده ---------- */
+#selEmpty{color:var(--dim);font-size:12.5px;text-align:center;padding:14px 6px;line-height:1.9;}
+#selBody .kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3.5px 0;font-size:13px;border-bottom:1px dashed rgba(0,255,157,.08);}
+#selBody .kv:last-of-type{border-bottom:none;}
+#selBody .k{color:var(--dim);font-size:12px;flex:none;}
+#selBody .v{color:var(--text);font-weight:600;text-align:left;}
+#selBody .v.unknownVal{color:var(--dim);font-weight:400;animation:blinkSoft 1.6s ease-in-out infinite;}
+@keyframes blinkSoft{0%,100%{opacity:.55}50%{opacity:1}}
+#selIdRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+#selId{font-size:17px;font-weight:800;color:var(--green);text-shadow:var(--glow);}
+#selState{font-size:11px;color:var(--cyan);border:1px solid rgba(31,216,255,.3);padding:2px 8px;border-radius:10px;background:rgba(31,216,255,.06);}
+#selState.threatState{color:var(--red);border-color:rgba(255,59,78,.4);background:rgba(255,59,78,.08);}
+.threatTrack{flex:1;height:7px;background:rgba(0,0,0,.55);border:1px solid rgba(0,255,157,.18);border-radius:2px;overflow:hidden;max-width:120px;}
+.threatTrack i{display:block;height:100%;width:0;background:var(--green);transition:width .3s,background .3s;}
+#selPips{display:flex;gap:4px;}
+#selPips i{width:14px;height:7px;background:rgba(0,255,157,.12);border:1px solid rgba(0,255,157,.25);border-radius:1px;}
+#selPips i.on{background:var(--green);box-shadow:0 0 6px rgba(0,255,157,.7);}
+#selSig.bad{color:var(--magenta);text-shadow:0 0 8px rgba(255,75,216,.5);}
+#selSig.ok{color:var(--red);}
+
+/* ---------- دکمه‌های اقدام ---------- */
+#actionBar{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;}
+#actionBar .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;min-height:52px;}
+#actionBar .bt1{font-size:13.5px;font-weight:700;}
+#actionBar .bt2{font-size:10.5px;color:var(--dim);font-weight:400;}
+#actionHint{margin-top:7px;font-size:11.5px;color:var(--amber);min-height:16px;text-align:center;}
+
+/* ---------- پنل وضعیت پایگاه ---------- */
+#zoneStatusText{font-size:13px;font-weight:700;}
+#zoneStatusText.ok{color:var(--green);text-shadow:var(--glow);}
+#zoneStatusText.fight{color:var(--red);text-shadow:var(--danger-glow);animation:blinkSoft 1s infinite;}
+#zoneStatusText.warn2{color:var(--amber);}
+#costLine{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.8;}
+
+/* ---------- پنل آمار ---------- */
+#statsGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.statItem{background:rgba(0,255,157,.04);border:1px solid rgba(0,255,157,.12);border-radius:3px;padding:5px 4px;text-align:center;}
+.statItem .sv{font-size:15px;font-weight:800;color:var(--green);}
+.statItem .sv.bad{color:var(--red);}
+.statItem .sv.cy{color:var(--cyan);}
+.statItem .sl{font-size:9.5px;color:var(--dim);margin-top:2px;line-height:1.4;}
+
+/* ---------- فهرست اهداف ---------- */
+#targetsList{max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
+.tRow{
+  display:flex;align-items:center;gap:7px;font-size:12px;padding:4px 8px;cursor:pointer;
+  background:rgba(0,255,157,.03);border:1px solid transparent;border-radius:3px;transition:background .12s;
+}
+.tRow:hover{background:rgba(0,255,157,.1);}
+.tRow.sel{border-color:var(--green);background:rgba(0,255,157,.12);}
+.tRow .tid{font-weight:700;color:var(--text);min-width:42px;}
+.tRow .tinfo{color:var(--dim);flex:1;}
+.tRow .tflag{font-size:10px;color:var(--amber);border:1px solid rgba(255,176,46,.4);border-radius:8px;padding:0 6px;}
+.tEmpty{color:var(--dim);font-size:11.5px;text-align:center;padding:8px;}
+
+/* ---------- گزارش رویدادها ---------- */
+#logList{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;font-size:11.5px;line-height:1.6;}
+.logRow{padding:3px 6px;border-inline-start:2px solid rgba(0,255,157,.25);background:rgba(0,255,157,.025);border-radius:2px;}
+.logRow .lt{color:rgba(99,164,135,.7);font-size:10px;margin-inline-end:5px;}
+.l-info{color:var(--text);}
+.l-good{color:var(--cyan);border-inline-start-color:var(--cyan) !important;}
+.l-warn{color:var(--amber);border-inline-start-color:var(--amber) !important;}
+.l-bad{color:var(--red);border-inline-start-color:var(--red) !important;}
+.l-sys{color:var(--dim);}
+
+/* ============================================================
+   مودال‌ها
+   ============================================================ */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(0,4,2,.72);backdrop-filter:blur(3px);}
+.modalCard{
+  width:100%;max-width:680px;max-height:88dvh;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(4,24,17,.97),rgba(2,13,9,.98));
+  border:1px solid var(--line-strong);border-radius:6px;
+  box-shadow:0 0 40px rgba(0,255,157,.15),inset 0 0 30px rgba(0,255,157,.04);
+  padding:18px 20px;
+}
+.modalHead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;}
+.modalHead h2{margin:0;font-size:18px;color:var(--green);text-shadow:var(--glow);letter-spacing:.5px;}
+.modalBody{font-size:13.5px;line-height:2;color:var(--text);}
+.modalBody h3{color:var(--cyan);font-size:14.5px;margin:14px 0 6px;}
+.modalBody p{margin:4px 0;}
+.gLeg{display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border:1px solid rgba(0,255,157,.1);border-radius:3px;margin:4px 0;background:rgba(0,255,157,.03);}
+.gLeg .dot{margin-top:7px;}
+.gLeg b{color:#eafff4;}
+.gLeg span{color:var(--dim);font-size:12.5px;}
+.gTip{display:flex;gap:8px;font-size:12.5px;color:var(--text);padding:3px 0;}
+.gTip::before{content:'»';color:var(--green);flex:none;}
+.modalFoot{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;}
+
+/* ---------- فروشگاه ارتقا ---------- */
+#shopSummary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+#shopSummary .sChip{font-size:12px;border:1px solid var(--line);border-radius:3px;padding:5px 12px;background:rgba(0,255,157,.05);color:var(--text);}
+#shopSummary .sChip b{color:var(--green);}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+.shopCard{border:1px solid var(--line);border-radius:4px;padding:12px;background:rgba(0,255,157,.03);display:flex;flex-direction:column;gap:8px;}
+.shopCard.maxed{opacity:.65;}
+.shopCard .scTag{font-size:9px;letter-spacing:1.5px;color:var(--dim);border:1px solid rgba(0,255,157,.25);padding:1px 7px;border-radius:2px;align-self:flex-start;}
+.shopCard .scName{font-size:14.5px;font-weight:800;color:#eafff4;}
+.pips{display:flex;gap:5px;}
+.pips i{width:20px;height:8px;background:rgba(0,255,157,.1);border:1px solid rgba(0,255,157,.3);border-radius:1px;}
+.pips i.on{background:var(--green);box-shadow:0 0 7px rgba(0,255,157,.7);}
+.shopCard .scDesc{font-size:11.5px;color:var(--dim);line-height:1.8;flex:1;}
+.shopCard .btn{width:100%;}
+
+/* ---------- پایان بازی ---------- */
+#overHead{text-align:center;margin-bottom:6px;}
+#overTitle{font-size:26px;font-weight:800;color:var(--red);text-shadow:var(--danger-glow);letter-spacing:1px;}
+#overCause{color:var(--amber);font-size:13.5px;margin-top:6px;}
+#overNewRecord{display:inline-block;margin-top:10px;color:var(--green);border:1px solid var(--green);border-radius:3px;padding:4px 14px;font-weight:800;animation:blinkSoft 1.1s infinite;background:rgba(0,255,157,.1);}
+.overGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px;}
+.overItem{border:1px solid var(--line);border-radius:4px;background:rgba(0,255,157,.04);padding:10px;text-align:center;}
+.overItem .ov{font-size:22px;font-weight:800;color:var(--green);text-shadow:var(--glow);}
+.overItem .ov.bad{color:var(--red);}
+.overItem .ov.cy{color:var(--cyan);}
+.overItem .ol{font-size:11px;color:var(--dim);margin-top:3px;}
+
+/* ---------- توست ---------- */
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;}
+.toast{
+  background:rgba(2,18,12,.95);border:1px solid var(--line);color:var(--text);
+  padding:8px 18px;border-radius:4px;font-size:13px;box-shadow:0 0 18px rgba(0,0,0,.6);
+  animation:toastIn .18s ease;
+}
+.toast.warn{border-color:rgba(255,176,46,.55);color:var(--amber);}
+.toast.bad{border-color:rgba(255,59,78,.55);color:var(--red);}
+.toast.good{border-color:rgba(0,255,157,.55);color:var(--green);}
+.toast.out{opacity:0;transition:opacity .4s;}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   واکنش‌گرایی
+   ============================================================ */
+@media (max-width:940px){
+  #gameGrid{display:flex;flex-direction:column;}
+  #radarWrap{flex:none;height:44dvh;order:1;}
+  #sidebar{order:2;flex-direction:row;flex-wrap:wrap;overflow-y:auto;border-inline-end:none;border-top:1px solid rgba(0,255,157,.12);padding-bottom:86px;gap:8px;}
+  #sidebar .panel{flex:1 1 100%;}
+  #statsPanel,#targetsPanel{flex:1 1 46%;}
+  #logList{max-height:110px;}
+  #actionBar{
+    position:fixed;bottom:0;inset-inline:0;z-index:45;
+    grid-template-columns:repeat(4,1fr);gap:5px;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(1,12,8,.96);border-top:1px solid var(--line-strong);
+    box-shadow:0 -6px 22px rgba(0,0,0,.55);
+  }
+  #actionBar .btn{min-height:56px;}
+  #actionHint{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));inset-inline:0;text-align:center;z-index:45;font-size:11px;text-shadow:0 0 6px rgba(0,0,0,.9);margin:0;}
+  .chip{min-width:60px;padding:2px 8px;}
+  .chip .cv{font-size:13px;}
+  .topBtns{margin-inline-start:auto;}
+  .btn.slim{padding:5px 8px;}
+  .modalCard{padding:14px;}
+}
+@media (max-width:560px){
+  #topbar{gap:5px;padding:5px 6px;}
+  .chip{min-width:52px;}
+  #integrityChip{min-width:110px;}
+  #radarWrap{height:42dvh;}
+  .legend{max-width:95%;font-size:9.5px;}
+  #statsPanel,#targetsPanel{flex:1 1 100%;}
+  #actionBar .bt2{font-size:9.5px;}
+}
+</style>
+</head>
+<body>
+<div id="fxScan"></div>
+<div id="fxVig"></div>
+<div id="fxFlash"></div>
+<main id="app">
+
+  <!-- ================= صفحه اصلی ================= -->
+  <section id="menuScreen">
+    <canvas id="menuRadar"></canvas>
+    <div class="menuInner">
+      <div class="logoWrap">
+        <div class="logoRing r1"></div>
+        <div class="logoRing r2"></div>
+        <div class="logoRing r3"></div>
+        <div class="logoSweep"></div>
+        <h1 class="logo">SIGNAL <em>HUNTER</em></h1>
+      </div>
+      <div class="logoFa">شکارچی سیگنال | مرکز فرماندهی پدافند هوایی</div>
+      <div class="bestRow">بهترین رکورد: <b id="menuBest">۰</b></div>
+      <div class="diffLabel">— درجه سختی مأموریت —</div>
+      <div class="diffRow" id="diffRow">
+        <div class="diffBtn" data-diff="easy"><span class="dName">آسان</span><span class="dDesc">اهداف کندتر، اعتبار بیشتر</span></div>
+        <div class="diffBtn on" data-diff="normal"><span class="dName">متوسط</span><span class="dDesc">مأموریت استاندارد</span></div>
+        <div class="diffBtn" data-diff="hard"><span class="dName">سخت</span><span class="dDesc">نویز بالا، فریب‌های بیشتر</span></div>
+      </div>
+      <div class="menuActions">
+        <button class="btn primary big" id="btnStart">شروع مأموریت</button>
+        <div class="row">
+          <button class="btn cyan" id="btnGuide">راهنمای بازی</button>
+          <button class="btn" id="btnSoundMenu">تنظیمات صدا</button>
+        </div>
+      </div>
+      <div class="soundBox hidden" id="soundBox">
+        <label>بلندی صدا</label>
+        <input type="range" id="volSlider" min="0" max="100" value="60">
+        <button class="btn slim" id="btnMute">صدا: روشن</button>
+        <button class="btn slim cyan" id="btnSoundTest">آزمایش</button>
+      </div>
+      <div class="menuFoot">سامانه راداری AWX-9 | نسخه ۱.۰ | تمام داده‌ها شبیه‌سازی‌شده است</div>
+    </div>
+  </section>
+
+  <!-- ================= صفحه بازی ================= -->
+  <section id="gameScreen" class="hidden">
+    <header id="topbar">
+      <div class="chip"><span class="cl">موج</span><span class="cv" id="hudWave">—</span></div>
+      <div class="chip"><span class="cl">امتیاز</span><span class="cv" id="hudScore">۰</span></div>
+      <div class="chip"><span class="cl">اعتبار (بودجه)</span><span class="cv" id="hudCredits">۰</span></div>
+      <div class="chip"><span class="cl">مهمات</span><span class="cv" id="hudAmmo">۰</span></div>
+      <div class="chip" id="integrityChip">
+        <span class="cl">یکپارچگی پایگاه <b id="integrityPct">۱۰۰٪</b></span>
+        <div id="integrityTrack"><i id="integrityBar"></i></div>
+      </div>
+      <div class="chip"><span class="cl">ساعت مأموریت</span><span class="cv" id="hudClock">۰۵:۴۲:۰۰</span></div>
+      <div class="topBtns">
+        <button class="btn slim" id="btnSoundTop">صدا: روشن</button>
+        <button class="btn slim warn" id="btnPause">توقف</button>
+      </div>
+    </header>
+
+    <div id="gameGrid">
+      <aside id="sidebar">
+        <section class="panel" id="selPanel">
+          <div class="pHead"><b>اطلاعات هدف</b><div class="stripe"></div><button class="btn slim hidden" id="btnDeselect">بستن</button></div>
+          <div id="selEmpty">هدفی انتخاب نشده است.<br>روی نقاط صفحه رادار کلیک کنید.</div>
+          <div id="selBody" class="hidden">
+            <div id="selIdRow">
+              <span id="selId">#۰۰۰</span>
+              <span id="selState">در حال نزدیک شدن</span>
+            </div>
+            <div class="kv"><span class="k">نوع احتمالی</span><span class="v unknownVal" id="selType">نامشخص</span></div>
+            <div class="kv"><span class="k">سرعت</span><span class="v unknownVal" id="selSpeed">—</span></div>
+            <div class="kv"><span class="k">ارتفاع</span><span class="v unknownVal" id="selAlt">—</span></div>
+            <div class="kv"><span class="k">جهت حرکت</span><span class="v unknownVal" id="selHdg">—</span></div>
+            <div class="kv"><span class="k">بیرنگ</span><span class="v" id="selBrng">—</span></div>
+            <div class="kv"><span class="k">فاصله تا منطقه</span><span class="v" id="selDist">—</span></div>
+            <div class="kv">
+              <span class="k">میزان تهدید</span>
+              <span class="v" style="display:flex;align-items:center;gap:7px;">
+                <span class="threatTrack"><i id="selThreatBar"></i></span>
+                <span id="selThreatTxt" style="font-size:11.5px;">در حال ارزیابی</span>
+              </span>
+            </div>
+            <div class="kv"><span class="k">امضای الکترونیکی</span><span class="v unknownVal" id="selSig">—</span></div>
+            <div class="kv">
+              <span class="k">داده‌های کسب‌شده</span>
+              <span class="v" id="selPips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <div id="actionBar">
+            <button class="btn" id="btnInvest"><span class="bt1">بررسی <span class="ltr">(۱)</span></span><span class="bt2" id="costInvest">— اعتبار</span></button>
+            <button class="btn warn" id="btnAlert"><span class="bt1">هشدار <span class="ltr">(۲)</span></span><span class="bt2" id="costAlert">— اعتبار</span></button>
+            <button class="btn cyan" id="btnAllow"><span class="bt1">اجازه عبور <span class="ltr">(۳)</span></span><span class="bt2">رایگان</span></button>
+            <button class="btn danger" id="btnIntercept"><span class="bt1">رهگیری <span class="ltr">(۴)</span></span><span class="bt2" id="costIntercept">— اعتبار + ۱ مهمات</span></button>
+          </div>
+          <div id="actionHint"></div>
+        </section>
+
+        <section class="panel" id="basePanel">
+          <div class="pHead"><b>وضعیت پایگاه</b><div class="stripe"></div></div>
+          <div class="kv" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="k" style="color:var(--dim);font-size:12px;">منطقه حفاظت‌شده</span>
+            <span id="zoneStatusText" class="ok">امن</span>
+          </div>
+          <div style="margin-top:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);"><span>یکپارچگی سازه‌ها</span><span id="integrityPct2">۱۰۰٪</span></div>
+            <div id="integrityTrack"><i id="integrityBar2"></i></div>
+          </div>
+          <div id="costLine">بررسی: <span id="costLineInvest">۳۰</span> اعتبار | موشک: <span id="costLineMissile">۸۰</span> اعتبار</div>
+        </section>
+
+        <section class="panel" id="statsPanel">
+          <div class="pHead"><b>آمار مأموریت</b><div class="stripe"></div></div>
+          <div id="statsGrid">
+            <div class="statItem"><div class="sv cy" id="stIdent">۰</div><div class="sl">اهداف شناسایی‌شده</div></div>
+            <div class="statItem"><div class="sv bad" id="stThreats">۰</div><div class="sl">تهدیدهای فعال</div></div>
+            <div class="statItem"><div class="sv" id="stCorrect">۰</div><div class="sl">تصمیم درست</div></div>
+            <div class="statItem"><div class="sv bad" id="stWrong">۰</div><div class="sl">تصمیم غلط</div></div>
+            <div class="statItem"><div class="sv" id="stKills">۰</div><div class="sl">رهگیری موفق</div></div>
+          </div>
+        </section>
+
+        <section class="panel" id="targetsPanel">
+          <div class="pHead"><b>اهداف ردیابی‌شده <span id="tCount">(۰)</span></b><div class="stripe"></div></div>
+          <div id="targetsList"><div class="tEmpty">هنوز هدی روی اسکن رادار نیست</div></div>
+        </section>
+
+        <section class="panel" id="logPanel">
+          <div class="pHead"><b>گزارش رویدادهای اخیر</b><div class="stripe"></div></div>
+          <div id="logList"></div>
+        </section>
+      </aside>
+
+      <div id="radarWrap">
+        <canvas id="radar"></canvas>
+        <div id="radarHud">
+          <div id="scanBearing">زاویه اسکن: <b>۰°</b></div>
+          <div class="legend">
+            <span class="legendItem"><i class="dot" style="color:#00ff9d"></i>ناشناس</span>
+            <span class="legendItem"><i class="dot" style="color:#1fd8ff"></i>غیرنظامی</span>
+            <span class="legendItem"><i class="dot" style="color:#9dffb0"></i>خودی</span>
+            <span class="legendItem"><i class="dot" style="color:#ffb02e"></i>پهپاد</span>
+            <span class="legendItem"><i class="dot" style="color:#ff3b4e"></i>متخاصم</span>
+            <span class="legendItem"><i class="dot" style="color:#ff4bd8"></i>فریب</span>
+          </div>
+        </div>
+        <div id="waveBanner"><div class="bt" id="bannerTitle"></div><div class="bs" id="bannerSub"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= مودال راهنما ================= -->
+  <div class="modal hidden" id="modalGuide">
+    <div class="modalCard">
+      <div class="modalHead"><h2>راهنمای مأموریت</h2><button class="btn slim" id="btnGuideClose">بستن</button></div>
+      <div class="modalBody">
+        <h3>مأموریت شما</h3>
+        <p>شما اپراتور رادار یک مرکز فرماندهی پدافند هوایی هستید. اهداف را روی اسکن رادار ردیابی کنید، اطلاعات آن‌ها را گام‌به‌گام استخراج کنید و پیش از رسیدن به منطقه حفاظت‌شده (دایره مرکزی) درباره هر هدف تصمیم بگیرید. نفوذ متخاصم یا پهپاد به منطقه، یکپارچگی پایگاه را کاهش می‌دهد؛ رسیدن یکپارچگی به صفر یا تمام شدن منابع حیاتی در برابر تهدید فعال یعنی شکست مأموریت.</p>
+        <h3>انواع اهداف</h3>
+        <div class="gLeg"><i class="dot" style="color:#1fd8ff"></i><div><b>غیرنظامی</b> — <span>ترافیک هوایی؛ به اخطار پاسخ می‌دهد. اقدام درست: اجازه عبور یا هشدار سپس اجازه.</span></div></div>
+        <div class="gLeg"><i class="dot" style="color:#9dffb0"></i><div><b>خودی</b> — <span>هواپیمای نیروهای خودی؛ پاسخ‌گو. اقدام درست: اجازه عبور.</span></div></div>
+        <div class="gLeg"><i class="dot" style="color:#d8ffe9"></i><div><b>ناشناس</b> — <span>بدون ترانسپاندر؛ بیشتر بی‌خطر است اما باید بررسی شود.</span></div></div>
+        <div class="gLeg"><i class="dot" style="color:#ffb02e"></i><div><b>پهپاد</b> — <span>کوچک و کند؛ در برد میانی رادار ظاهر می‌شود و فقط با رهگیری متوقف می‌شود.</span></div></div>
+        <div class="gLeg"><i class="dot" style="color:#ff3b4e"></i><div><b>متخاصم</b> — <span>مسیر مستقیم به سمت پایگاه؛ باید پیش از نفوذ منهدم شود.</span></div></div>
+        <div class="gLeg"><i class="dot" style="color:#ff4bd8"></i><div><b>فریب الکترونیکی</b> — <span>شبیه متخاصم اما بدون امضای واقعی؛ رهگیری آن یعنی هدر دادن مهمات. با بررسی دوباره افشا می‌شود.</span></div></div>
+        <h3>اقدامات (کلیدهای ۱ تا ۴)</h3>
+        <div class="gTip"><b>بررسی</b>&nbsp;— استخراج تدریجی نوع، تهدید و امضای الکترونیکی (هزینه اعتبار).</div>
+        <div class="gTip"><b>هشدار</b>&nbsp;— اخطار رادیویی: غیرنظامی، خودی و ناشناس پاسخ می‌دهند و مسیر را اصلاح می‌کنند؛ متخاصم و فریب پاسخ نمی‌دهند و متخاصم سرعت می‌گیرد.</div>
+        <div class="gTip"><b>اجازه عبور</b>&nbsp;— مجوز گذر برای اهداف بی‌خطر؛ اگر به متخاصم بدهید، تهدید را به سمت پایگاه رها کرده‌اید.</div>
+        <div class="gTip"><b>رهگیری</b>&nbsp;— شلیک موشک هومینگ (مهمات + اعتبار). فقط برای متخاصم و پهپاد.</div>
+        <h3>اقتصاد و ارتقا</h3>
+        <p>اعتبار از تصمیم‌های درست به دست می‌آید و برای اقدامات و ارتقای تجهیزات خرج می‌شود. پایان هر موج: پاداش، شارژ کامل مهمات و دسترسی به مرکز تدارکات.</p>
+        <h3>نکات میدانی</h3>
+        <div class="gTip">اسکن رادار داده‌های اولیه (سرعت، جهت، ارتفاع) را به‌تدریج می‌دهد؛ ارتقای «سرعت شناسایی» این فرایند را تسریع می‌کند.</div>
+        <div class="gTip">ارتقای «دقت تشخیص» نویز داده‌ها را کم می‌کند؛ در سطح ۲ سامانه IFF خودی‌ها را خودکار نشان می‌دهد و در سطح ۳ فریب‌ها در همان بررسی اول افشا می‌شوند.</div>
+        <div class="gTip">اولویت با نزدیک‌ترین تهدید تأییدشده است؛ پیش از شلیک، فریب بودن هدف را بررسی کنید تا مهمات نسوزد.</div>
+        <div class="gTip">هدف را انتخاب کنید تا خط راهنما و مختصات آن روی رادار نمایش داده شود؛ فهرست «اهداف ردیابی‌شده» هم قابل کلیک است.</div>
+      </div>
+      <div class="modalFoot"><button class="btn primary" id="btnGuideOk">متوجه شدم</button></div>
+    </div>
+  </div>
+
+  <!-- ================= مودال فروشگاه ارتقا ================= -->
+  <div class="modal hidden" id="modalShop">
+    <div class="modalCard">
+      <div class="modalHead"><h2 id="shopTitle">مرکز تدارکات و ارتقا</h2><span class="sChip" style="font-size:12px;border:1px solid var(--line);border-radius:3px;padding:4px 12px;color:var(--text);background:rgba(0,255,157,.05);">اعتبار: <b id="shopCredits">۰</b></span></div>
+      <div class="modalBody">
+        <div id="shopSummary"></div>
+        <div class="shopGrid" id="shopGrid"></div>
+      </div>
+      <div class="modalFoot"><button class="btn primary big" id="btnNextWave">آغاز موج بعد</button></div>
+    </div>
+  </div>
+
+  <!-- ================= مودال پایان بازی ================= -->
+  <div class="modal hidden" id="modalOver">
+    <div class="modalCard">
+      <div id="overHead">
+        <div id="overTitle">مأموریت شکست خورد</div>
+        <div id="overCause">—</div>
+        <div><span id="overNewRecord" class="hidden">رکورد جدید ثبت شد</span></div>
+      </div>
+      <div class="overGrid">
+        <div class="overItem"><div class="ov" id="overScore">۰</div><div class="ol">امتیاز نهایی</div></div>
+        <div class="overItem"><div class="ov cy" id="overBest">۰</div><div class="ol">بهترین رکورد</div></div>
+        <div class="overItem"><div class="ov" id="overWaves">۰</div><div class="ol">موج‌های سپری‌شده</div></div>
+        <div class="overItem"><div class="ov cy" id="overIdent">۰</div><div class="ol">اهداف شناسایی‌شده</div></div>
+        <div class="overItem"><div class="ov" id="overCorrect">۰</div><div class="ol">تصمیم‌های صحیح</div></div>
+        <div class="overItem"><div class="ov bad" id="overWrong">۰</div><div class="ol">تصمیم‌های اشتباه</div></div>
+        <div class="overItem"><div class="ov" id="overKills">۰</div><div class="ol">رهگیری‌های موفق</div></div>
+      </div>
+      <div class="modalFoot">
+        <button class="btn primary" id="btnRetry">بازی مجدد</button>
+        <button class="btn" id="btnMenu">بازگشت به منو</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= مودال توقف ================= -->
+  <div class="modal hidden" id="modalPause">
+    <div class="modalCard" style="max-width:420px;text-align:center;">
+      <div class="modalHead"><h2>مأموریت متوقف شد</h2></div>
+      <div class="modalBody"><p style="color:var(--dim);font-size:12.5px;">سامانه در حالت آماده‌به‌کار قرار دارد. اهداف و ساعت مأموریت متوقف هستند.</p></div>
+      <div class="modalFoot">
+        <button class="btn primary" id="btnResume">ادامه مأموریت</button>
+        <button class="btn cyan" id="btnPauseGuide">راهنما</button>
+        <button class="btn danger" id="btnQuit">خروج به منو</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</main>
+<script>
+'use strict';
+/* ============================================================
+   SIGNAL HUNTER — شکارچی سیگنال
+   بازی وب تحت HTML/CSS/JS خالص — بدون هیچ کتابخانه خارجی
+   ساختار: p3 هسته (ابزار/پیکربندی/صدا) → p4 منطق بازی
+           → p5 رندر رادار → p6 رابط کاربری/حلقه اصلی
+   ============================================================ */
+
+/* ---------------- ابزارهای عمومی ---------------- */
+const $ = s => document.querySelector(s);
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const fa = v => String(v).replace(/[0-9]/g, d => FA[+d]);
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const pick = a => a[(Math.random() * a.length) | 0];
+const hyp = (x, y) => Math.sqrt(x * x + y * y);
+const D2R = Math.PI / 180;
+
+/* بیرنگ: ۰ = شمال، ساعتگرد (مختصات جهان: x شرق، y شمال) */
+function bearingOf(x, y) { const a = Math.atan2(x, y) / D2R; return (a + 360) % 360; }
+function ptFromBrg(brg, r) { return { x: Math.sin(brg * D2R) * r, y: Math.cos(brg * D2R) * r }; }
+
+function fmtClock(sec) {
+  const t = Math.floor(sec);
+  const h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, s = t % 60;
+  return fa(pad(h) + ':' + pad(m) + ':' + pad(s));
+}
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function read(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+
+/* ---------------- پیکربندی ---------------- */
+const CFG = {
+  timeScale: 60,          // هر ثانیه واقعی = ۶۰ ثانیه زمان مأموریت
+  zoneKm: 64,             // شعاع منطقه حفاظت‌شده
+  baseRangeKm: 320,       // برد پایه رادار
+  rangePerLvl: 45,        // افزایش برد در هر سطح ارتقا
+  sweepDegPerSec: 88,     // سرعت دوران آنتن
+  missileKmPerSec: 95,    // سرعت موشک (کیلومتر بر ثانیه واقعی)
+  ammoBase: 6,
+  maxInvest: 3,
+  hostileBoost: 1.18,     // ضریب سرعت متخاصم پس از بی‌اعتنایی به اخطار
+  costs: { invest: 30, alert: 40, intercept: 80 },
+  rewards: {
+    allow:     { p: 100,  c: 60 },
+    divert:    { p: 120,  c: 70 },
+    hostileKill: { p: 280, c: 140 },
+    alertKill:   { p: 300, c: 150 },
+    droneKill:   { p: 200, c: 100 },
+    decoyKill:   { p: -60,  c: 0 },
+    civKill:     { p: -250, c: -120 },
+    unknownKill: { p: -150, c: -60 },
+    decoyDismiss:{ p: 80,   c: 40 },
+    zoneHostile: { p: -200, dmg: 25 },
+    zoneDrone:   { p: -100, dmg: 10 },
+    zoneCiv:     { p: -30 },
+    unprocessed: { p: -10 },
+    waveBase: { p: 200, c: 150, perLvl: { p: 50, c: 30 } },
+  },
+};
+
+/* انواع اهداف: بازه سرعت (km/h)، بازه ارتفاع (m)، رنگ، اندازه بلیپ */
+const TYPE_INFO = {
+  civilian: { label: 'غیرنظامی', color: '#1fd8ff', speed: [720, 940],  alt: [8500, 12500], size: 3.1 },
+  friendly: { label: 'خودی',     color: '#9dffb0', speed: [560, 860],  alt: [6000, 11500], size: 3.1 },
+  unknown:  { label: 'ناشناس',   color: '#d8ffe9', speed: [380, 720],  alt: [1500, 9500],  size: 2.9 },
+  drone:    { label: 'پهپاد',    color: '#ffb02e', speed: [130, 230],  alt: [150, 900],    size: 2.2 },
+  hostile:  { label: 'متخاصم',   color: '#ff3b4e', speed: [900, 1350], alt: [400, 14000],  size: 3.4 },
+  decoy:    { label: 'فریب الکترونیکی', color: '#ff4bd8', speed: [880, 1300], alt: [900, 3500], size: 3.4 },
+};
+const THREAT_EST = { civilian: 4, friendly: 6, unknown: 34, drone: 62, hostile: 96, decoy: 93 };
+
+/* درجات سختی */
+const DIFF = {
+  easy:   { key: 'easy',   name: 'آسان',   speedMul: .85, creditsMul: 1.35, noise: .25, decoyChance: .06, damageMul: .8,  intervalMul: 1.15, revealBonus: .12, startCredits: 650 },
+  normal: { key: 'normal', name: 'متوسط', speedMul: 1,   creditsMul: 1,    noise: .5,  decoyChance: .14, damageMul: 1,   intervalMul: 1,    revealBonus: 0,   startCredits: 500 },
+  hard:   { key: 'hard',   name: 'سخت',   speedMul: 1.2, creditsMul: .78,  noise: .85, decoyChance: .24, damageMul: 1.3, intervalMul: .85,  revealBonus: 0,   startCredits: 420 },
+};
+
+/* تعریف ارتقاهای قابل خرید */
+const UPGS = [
+  { key: 'range',     tag: 'RNG', name: 'برد رادار',     max: 3, cost: [350, 650, 1000], desc: l => 'شعاع شناسایی ۴۵ کیلومتر افزایش می‌یابد (فعلی: ' + fa(rangeKm()) + ' کیلومتر) — زمان واکنش بیشتری دارید.' },
+  { key: 'idspeed',   tag: 'IDT', name: 'سرعت شناسایی',  max: 3, cost: [300, 560, 860],  desc: l => 'احتمال استخراج داده در هر اسکن بیشتر و هزینه بررسی کمتر می‌شود (فعلی: ' + fa(investCost()) + ' اعتبار).' },
+  { key: 'accuracy',  tag: 'ACC', name: 'دقت تشخیص',     max: 3, cost: [320, 620, 950],  desc: l => l === 0 ? 'نویز داده‌ها نصف می‌شود. سطح ۲: شناسایی خودکار IFF خودی‌ها. سطح ۳: کشف فریب در همان بررسی اول.' : 'نویز داده‌ها کمتر و داده‌ها دقیق‌تر می‌شوند.' },
+  { key: 'ammo',      tag: 'AMO', name: 'ظرفیت مهمات',   max: 3, cost: [280, 520, 800],  desc: l => 'ذخیره مهمات هر موج ۲ موشک افزایش می‌یابد (فعلی: ' + fa(ammoMax()) + ').' },
+  { key: 'intercept', tag: 'INT', name: 'هزینه رهگیری',  max: 3, cost: [300, 540, 840],  desc: l => 'هزینه هر موشک ۱۵ اعتبار کم می‌شود (فعلی: ' + fa(missileCost()) + ' اعتبار).' },
+];
+
+/* ---------------- سیستم صدا (Web Audio API) ---------------- */
+const AudioSys = {
+  ctx: null, master: null,
+  vol: clamp(parseFloat(read('sh_vol', '0.6')) || 0.6, 0, 1),
+  muted: read('sh_mute', '0') === '1',
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.connect(this.ctx.destination);
+      this._apply();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  _apply() { if (this.master) this.master.gain.value = this.muted ? 0 : this.vol; },
+  setVol(v) { this.vol = clamp(v, 0, 1); store('sh_vol', String(this.vol)); this._apply(); },
+  setMute(m) { this.muted = m; store('sh_mute', m ? '1' : '0'); this._apply(); },
+  tone(f0, f1, dur, type = 'sine', vol = .15, delay = 0) {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(1, f0), t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + dur + .03);
+  },
+  noise(dur, vol = .2, f0 = 1000, f1 = 200, delay = 0) {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime + delay;
+    const n = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const fl = this.ctx.createBiquadFilter(); fl.type = 'lowpass';
+    fl.frequency.setValueAtTime(Math.max(40, f0), t);
+    fl.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(this.master);
+    src.start(t);
+  },
+  /* رویدادهای صوتی بازی */
+  click()      { this.tone(1500, 1100, .05, 'square', .07); },
+  tick()       { this.tone(1150, 900, .05, 'sine', .032); },
+  ping()       { this.tone(620, 620, .16, 'sine', .028); this.tone(1240, 1240, .1, 'sine', .018, .02); },
+  identify()   { this.tone(880, 880, .09, 'sine', .11); this.tone(1180, 1180, .15, 'sine', .11, .09); },
+  invest()     { this.tone(480, 780, .14, 'triangle', .09); },
+  alertSend()  { this.tone(950, 700, .14, 'square', .09); this.tone(950, 700, .14, 'square', .09, .18); },
+  klaxon()     { for (let i = 0; i < 3; i++) { this.tone(500, 500, .15, 'sawtooth', .1, i * .32); this.tone(660, 660, .15, 'sawtooth', .1, i * .32 + .16); } },
+  launch()     { this.noise(.5, .15, 2600, 300); this.tone(260, 80, .5, 'sawtooth', .09); },
+  boom(big)    { this.noise(big ? .7 : .45, big ? .32 : .22, big ? 1400 : 1000, 120); this.tone(110, 38, big ? .6 : .4, 'sine', big ? .28 : .18); },
+  killConfirm(){ this.tone(660, 660, .07, 'sine', .09); this.tone(880, 880, .08, 'sine', .09, .07); this.tone(1320, 1320, .16, 'sine', .09, .15); },
+  zoneHit()    { this.klaxon(); this.boom(true); },
+  fail()       { this.tone(440, 120, 1.1, 'sawtooth', .18); this.tone(466, 125, 1.1, 'sawtooth', .12, .05); this.noise(.9, .14, 800, 80, .3); },
+  waveStart()  { this.tone(520, 660, .18, 'triangle', .09); this.tone(660, 880, .24, 'triangle', .09, .16); },
+  clear()      { this.tone(700, 900, .12, 'sine', .09); this.tone(900, 1200, .14, 'sine', .09, .1); this.tone(1200, 1600, .2, 'sine', .09, .22); },
+  buy()        { this.tone(900, 1350, .12, 'sine', .11); },
+  deny()       { this.tone(210, 170, .13, 'square', .11); },
+};
+/* ============================================================
+   منطق بازی: وضعیت، اهداف، امواج، تصمیم‌ها، موشک‌ها، امتیاز
+   ============================================================ */
+
+/* ---------------- وضعیت سراسری بازی ---------------- */
+const G = {
+  screen: 'menu',        // menu | playing | shop | over
+  paused: false,
+  diff: 'normal',
+  D: DIFF.normal,
+  level: 1,
+  score: 0,
+  credits: 500,
+  ammo: 6,
+  integrity: 100,
+  upg: { range: 0, idspeed: 0, accuracy: 0, ammo: 0, intercept: 0 },
+  targets: [],
+  missiles: [],
+  effects: [],
+  selected: null,
+  seq: 0,
+  gameTime: 0,           // زمان واقعی بازی (برای زمان‌سنجی منطقی)
+  clockSec: 0,           // زمان مأموریت (۶۰ برابر)
+  sweepDeg: 0,
+  sweepPrev: 0,
+  _framePrev: 0,
+  wave: { plan: [], total: 0, spawned: 0, timer: 0, interval: 6, speedMul: 1, done: false, startStats: null },
+  stats: { identified: 0, correct: 0, wrong: 0, kills: 0 },
+  uiT1: 0, uiT2: 0, doomT: 1,
+  debugMul: 1,
+  best: parseInt(read('sh_best', '0'), 10) || 0,
+};
+
+/* ---------------- مقادیر مشتق‌شده از ارتقاها ---------------- */
+function rangeKm()    { return CFG.baseRangeKm + CFG.rangePerLvl * G.upg.range; }
+function investCost() { return Math.max(9,  CFG.costs.invest - 7 * G.upg.idspeed); }
+function alertCost()  { return CFG.costs.alert; }
+function missileCost(){ return Math.max(35, CFG.costs.intercept - 15 * G.upg.intercept); }
+function ammoMax()    { return CFG.ammoBase + 2 * G.upg.ammo; }
+function revealChance() {
+  let c = .20 + .16 * G.upg.idspeed + G.D.revealBonus;
+  c -= Math.max(0, G.level - 5) * .025;   // موج‌های بالا: اطلاعات راداری محدودتر
+  return clamp(c, .05, .85);
+}
+function noiseScale() {                    // نویز زندهٔ داده‌ها (هنگام نمایش اعمال می‌شود)
+  let n = G.D.noise * (1 + Math.max(0, G.level - 4) * .12);
+  if (G.upg.accuracy >= 1) n *= .5;
+  if (G.upg.accuracy >= 2) n *= .35;
+  return n;
+}
+
+/* ---------------- کمکی‌های هدف ---------------- */
+function isZoneBound(t) { return t.trueType === 'hostile' || t.trueType === 'drone' || t.trueType === 'decoy' || (t.trueType === 'unknown' && t.course === 'inSoft'); }
+function typeLabelOf(t) {
+  if (t.toldDecoy) return 'فریب الکترونیکی';
+  if (!t.reveal.type) return null;
+  switch (t.trueType) {
+    case 'civilian': return t.iffConfirmed ? 'غیرنظامی — IFF: تأیید' : 'غیرنظامی — احتمال بالا';
+    case 'friendly': return t.iffConfirmed ? 'خودی — IFF: تأیید' : 'خودی — احتمال بالا';
+    case 'drone':    return 'پهپاد — تهدید تأیید';
+    case 'hostile':  return 'متخاصم — تهدید تأیید';
+    case 'decoy':    return 'متخاصم؟ — نیاز به بررسی بیشتر';
+    default:         return 'ناشناس — رفتار غیرتهاجمی';
+  }
+}
+function knownColorOf(t) {
+  if (t.toldDecoy) return TYPE_INFO.decoy.color;
+  if (t.reveal.type) {
+    if (t.trueType === 'hostile' || t.trueType === 'decoy') return TYPE_INFO.hostile.color;
+    return TYPE_INFO[t.trueType].color;
+  }
+  return '#00ff9d';
+}
+function threatWord(v) { return v < 25 ? 'کم' : v < 50 ? 'متوسط' : v < 75 ? 'بالا' : 'بحرانی'; }
+
+/* ---------------- ساخت هدف ---------------- */
+/* انتخاب نقطه راه عبور ایمن: فاصله حداقلی خط پرواز تا مرکز ≥ 1.2 برابر شعاع منطقه */
+function pickCrossWaypoint(t, range) {
+  for (let i = 0; i < 12; i++) {
+    const wp = ptFromBrg(rand(0, 360), rand(CFG.zoneKm * 1.35, range * .55));
+    const ax = wp.x - t.x, ay = wp.y - t.y;
+    const len = hyp(ax, ay) || 1;
+    const dist = Math.abs(ax * t.y - ay * t.x) / len; /* فاصله خط از مرکز */
+    if (dist > CFG.zoneKm * 1.2) return wp;
+  }
+  return ptFromBrg(rand(0, 360), range * .5);
+}
+
+function spawnTarget(type, fix) {
+  fix = fix || {};
+  const w = G.wave;
+  const range = rangeKm();
+  const brg = fix.brg !== undefined ? fix.brg : rand(0, 360);
+  const distKm = fix.dist !== undefined ? fix.dist : range * rand(.86, 1);
+  const info = TYPE_INFO[type];
+  const speedMul = Math.min(2.05, w.speedMul || 1);
+  const t = {
+    id: '#' + pad(++G.seq, 3),
+    trueType: type,
+    x: Math.sin(brg * D2R) * distKm,
+    y: Math.cos(brg * D2R) * distKm,
+    vx: undefined, vy: undefined, hdgDeg: 0,
+    speedKmh: rand(info.speed[0], info.speed[1]) * speedMul,
+    altM: randi(info.alt[0], info.alt[1]),
+    course: null, wpx: 0, wpy: 0,
+    boost: 1,
+    reveal: { speed: 0, hdg: 0, alt: 0, type: 0, threat: 0 },
+    errSpd: rand(-1, 1), errAlt: rand(-1, 1), errHdg: rand(-1, 1),
+    sweepLit: 0, sweepHits: 0, trail: [],
+    detected: false, typeRevealed: false,
+    state: 'alive',
+    alerted: false, alertPending: false, alertAt: 0,
+    diverted: false, compliant: false, allowed: false,
+    zoneHandled: false, missileInbound: false,
+    investCount: 0, sigChecked: false, toldDecoy: false, iffConfirmed: false,
+    seed: rand(0, 6.28),
+    threatEst: THREAT_EST[type],
+  };
+  /* تعیین مسیر پرواز */
+  if (type === 'hostile' || type === 'decoy' || type === 'drone') {
+    t.course = 'in';                               // مسیر مستقیم به مرکز (پایگاه)
+  } else if (type === 'civilian' || type === 'friendly') {
+    t.course = 'cross';                            // عبور از محدوده (بدون برخورد با منطقه)
+    const wp = pickCrossWaypoint(t, range);
+    t.wpx = wp.x; t.wpy = wp.y;
+  } else { // ناشناس
+    if (Math.random() < .42) {
+      t.course = 'inSoft';                         // نزدیک‌شونده به منطقه (ایجاد تنش)
+      const wp = ptFromBrg(brg + rand(-25, 25), CFG.zoneKm * rand(.4, 1.4));
+      t.wpx = wp.x; t.wpy = wp.y;
+    } else {
+      t.course = 'cross';
+      const wp = pickCrossWaypoint(t, range);
+      t.wpx = wp.x; t.wpy = wp.y;
+    }
+  }
+  setVel(t);
+  G.targets.push(t);
+  return t;
+}
+
+/* محاسبه بردار سرعت بر حسب کیلومتر بر ثانیهٔ واقعی */
+function setVel(t) {
+  let sp = (t.speedKmh * (t.boost || 1)) / 3600 * CFG.timeScale;
+  let dx, dy;
+  if (t.diverted) {                                   // خروج شعاعی از محدوده
+    const d = hyp(t.x, t.y) || 1;
+    dx = t.x / d; dy = t.y / d; sp *= 1.25;
+  } else if (t.course === 'in') {                     // تعقیب پایگاه
+    const d = hyp(t.x, t.y) || 1;
+    dx = -t.x / d; dy = -t.y / d;
+  } else {                                            // مسیر ثابت (عبور / نزدیک‌شونده نرم)
+    const d = hyp(t.wpx - t.x, t.wpy - t.y) || 1;
+    dx = (t.wpx - t.x) / d; dy = (t.wpy - t.y) / d;
+  }
+  let wob = 0;
+  if (t.trueType === 'drone') wob = Math.sin(G.gameTime * .7 + t.seed) * .35; // سمت‌جوی پهپاد
+  const c = Math.cos(wob), s = Math.sin(wob);
+  t.vx = (dx * c - dy * s) * sp;
+  t.vy = (dx * s + dy * c) * sp;
+  t.hdgDeg = bearingOf(t.vx, t.vy);
+}
+
+/* ---------------- برنامه‌گذاری موج ---------------- */
+function allocate(total, weights) {
+  const sum = weights.reduce((s, x) => s + x.w, 0);
+  const raw = weights.map(x => ({ k: x.k, f: total * x.w / sum }));
+  const out = {};
+  let used = 0;
+  for (const r of raw) { out[r.k] = Math.floor(r.f); used += out[r.k]; }
+  let rem = total - used;
+  raw.sort((a, b) => (b.f - Math.floor(b.f)) - (a.f - Math.floor(a.f)));
+  for (const r of raw) { if (rem <= 0) break; out[r.k]++; rem--; }
+  return out;
+}
+
+function buildWavePlan(level) {
+  const D = G.D;
+  const total = clamp(Math.round(4 + level * 1.8), 4, 22);
+  const pH = Math.min(.16 + level * .028, .42);
+  const pDr = level >= 2 ? Math.min(.08 + level * .022, .22) : 0;
+  const pDe = level >= 3 ? Math.min(D.decoyChance * (1 + (level - 3) * .12), .12) : 0;
+  const pU = clamp(.20 + level * .015, .20, .32);
+  const c = allocate(total, [
+    { k: 'hostile', w: pH },
+    { k: 'drone', w: pDr || .0001 },
+    { k: 'decoy', w: pDe || .0001 },
+    { k: 'civilian', w: .22 },
+    { k: 'friendly', w: .15 },
+    { k: 'unknown', w: pU },
+  ]);
+  if (level < 2 && c.drone > 0) { c.unknown += c.drone; c.drone = 0; }
+  if (level < 3 && c.decoy > 0) { c.unknown += c.decoy; c.decoy = 0; }
+  const plan = [];
+  for (const k of ['civilian', 'friendly', 'unknown', 'drone', 'decoy', 'hostile'])
+    for (let i = 0; i < c[k]; i++) plan.push(k);
+  /* بُر زدن ترتیب */
+  for (let i = plan.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [plan[i], plan[j]] = [plan[j], plan[i]];
+  }
+  /* دو هدف اول بی‌خطر (فرصت یادگیری) */
+  for (let k = 0; k < 2; k++) {
+    if (plan[k] === 'hostile' || plan[k] === 'decoy') {
+      const idx = plan.findIndex((v, i) => i >= 2 && (v === 'civilian' || v === 'friendly' || v === 'unknown'));
+      if (idx > 0) { const tmp = plan[k]; plan[k] = plan[idx]; plan[idx] = tmp; }
+    }
+  }
+  if (level >= 2 && !plan.includes('hostile')) plan[plan.length - 1] = 'hostile';
+  G.wave.plan = plan;
+  G.wave.total = plan.length;
+  G.wave.interval = clamp(7.2 - level * .28, 3.6, 7.2) * D.intervalMul;
+  G.wave.speedMul = Math.min(2.05, D.speedMul * (1 + level * .09));
+}
+
+function startWave(n) {
+  G.level = n;
+  buildWavePlan(n);
+  G.wave.spawned = 0;
+  G.wave.done = false;
+  G.wave.timer = 1.4;
+  G.wave.startStats = { c: G.stats.correct, w: G.stats.wrong, cr: G.credits };
+  G.ammo = ammoMax();   // شارژ کامل مهمات بین موج‌ها
+  showBanner('موج ' + fa(n), fa(G.wave.total) + ' هدف در پیش‌بینی — پدافند آماده باشد');
+  log('موج ' + fa(n) + ' آغاز شد — تعداد اهداف: ' + fa(G.wave.total), 'sys');
+  AudioSys.waveStart();
+  syncTop(); renderStats();
+}
+
+/* ---------------- شروع/بازی مجدد ---------------- */
+function resetGame() {
+  G.level = 1;
+  G.score = 0;
+  G.credits = G.D.startCredits;
+  G.upg = { range: 0, idspeed: 0, accuracy: 0, ammo: 0, intercept: 0 };
+  G.ammo = ammoMax();
+  G.integrity = 100;
+  G.seq = 0;
+  G.targets = [];
+  G.missiles = [];
+  G.effects = [];
+  G.selected = null;
+  G.gameTime = 0;
+  G.clockSec = 0;
+  G.sweepDeg = 0; G.sweepPrev = 0;
+  G.stats = { identified: 0, correct: 0, wrong: 0, kills: 0 };
+  G.uiT1 = 0; G.uiT2 = 0; G.doomT = 1;
+  G.debugMul = 1;
+  $('#logList').innerHTML = '';
+  log('سامانه رادار AWX-9 فعال شد', 'sys');
+  log('درجه سختی: ' + G.D.name + ' | اعتبار اولیه: ' + fa(G.credits), 'sys');
+}
+
+function startGame(diffKey) {
+  G.diff = diffKey;
+  G.D = DIFF[diffKey];
+  resetGame();
+  showScreen('game');
+  G.screen = 'playing';
+  G.paused = false;
+  startWave(1);
+  renderSel(); renderList();
+}
+
+/* ---------------- اعتبار و امتیاز ---------------- */
+function addScore(p) { G.score += p; }
+function addCredits(c) { G.credits = Math.max(0, G.credits + c); }
+
+/* ---------------- اقدامات اپراتور ---------------- */
+const INV_ORDER = ['type', 'threat', 'hdg', 'speed', 'alt'];
+
+function actInvestigate(t) {
+  if (!canAct(t)) return;
+  const cost = investCost();
+  if (G.credits < cost) { toast('اعتبار کافی نیست', 'bad'); AudioSys.deny(); return; }
+  addCredits(-cost);
+  t.investCount++;
+  let n = 2 + (G.upg.idspeed >= 3 ? 1 : 0);
+  for (const f of INV_ORDER) {
+    if (n <= 0) break;
+    if (!t.reveal[f]) { t.reveal[f] = 1; n--; }
+  }
+  const sigAt = (G.upg.accuracy >= 3) ? 1 : 2;
+  if (t.investCount >= sigAt && !t.sigChecked) {
+    t.sigChecked = true;
+    if (t.trueType === 'decoy') t.toldDecoy = true;
+  }
+  if (t.reveal.type && !t.typeRevealed) {
+    t.typeRevealed = true;
+    G.stats.identified++;
+    AudioSys.identify();
+    log('نوع هدف ' + t.id + ' شناسایی شد: ' + (typeLabelOf(t) || 'نامشخص'), 'info');
+  } else {
+    AudioSys.invest();
+    log('داده‌های هدف ' + t.id + ' به‌روزرسانی شد (بررسی ' + fa(t.investCount) + '/' + fa(CFG.maxInvest) + ')', 'info');
+  }
+  if (t.toldDecoy && t.trueType === 'decoy') log('امضای الکترونیکی ' + t.id + ' ناهمخوان است — احتمال فریب!', 'warn');
+  renderSel(); syncTop();
+}
+
+function actAlert(t) {
+  if (!canAct(t)) return;
+  if (t.alerted) { toast('اخطار قبلاً به این هدف ارسال شده است', 'warn'); return; }
+  if (t.compliant) { toast('این هدف پاسخ‌گو و تأییدشده است', 'warn'); return; }
+  const cost = alertCost();
+  if (G.credits < cost) { toast('اعتبار کافی نیست', 'bad'); AudioSys.deny(); return; }
+  addCredits(-cost);
+  t.alerted = true;
+  t.alertPending = true;
+  t.alertAt = G.gameTime + rand(3, 6);
+  AudioSys.alertSend();
+  log('اخطار رادیویی به هدف ' + t.id + ' ارسال شد', 'warn');
+  renderSel(); syncTop();
+}
+
+function actAllow(t) {
+  if (!canAct(t)) return;
+  if (t.allowed) { toast('مجوز عبور قبلاً صادر شده است', 'warn'); return; }
+  t.allowed = true;
+  AudioSys.click();
+  if (isZoneBound(t) && !t.toldDecoy) {
+    log('مجوز عبور برای ' + t.id + ' صادر شد — توجه: هدف مسیر تهاجمی خود را ادامه می‌دهد!', 'bad');
+  } else {
+    log('مجوز عبور برای ' + t.id + ' صادر شد', 'good');
+  }
+  renderSel();
+}
+
+function actIntercept(t) {
+  if (!canAct(t)) return;
+  if (t.compliant) { toast('این هدف بی‌خطر و تأییدشده است', 'warn'); return; }
+  if (t.missileInbound) { toast('موشک قبلی در مسیر است', 'warn'); return; }
+  if (G.ammo <= 0) { toast('مهمات تمام شده است', 'bad'); AudioSys.deny(); return; }
+  const c = missileCost();
+  if (G.credits < c) { toast('اعتبار کافی نیست', 'bad'); AudioSys.deny(); return; }
+  addCredits(-c);
+  G.ammo--;
+  t.missileInbound = true;
+  G.missiles.push({ x: 0, y: 0, vx: 0, vy: 0, speed: CFG.missileKmPerSec, target: t, trail: [], alive: true, aimX: t.x, aimY: t.y });
+  AudioSys.launch();
+  log('موشک رهگیری به سمت هدف ' + t.id + ' شلیک شد', 'info');
+  renderSel(); syncTop();
+}
+
+function canAct(t) {
+  if (!t || t.state !== 'alive') return false;
+  if (G.screen !== 'playing' || G.paused) return false;
+  return true;
+}
+
+/* ---------------- موشک‌ها ---------------- */
+function updateMissiles(dt) {
+  for (const m of G.missiles) {
+    const t = m.target;
+    if (t && t.state === 'alive') { m.aimX = t.x; m.aimY = t.y; }
+    const dx = m.aimX - m.x, dy = m.aimY - m.y;
+    const d = hyp(dx, dy);
+    if (d < 5 || d < m.speed * dt) {
+      /* برخورد */
+      m.alive = false;
+      if (t && t.state === 'alive') {
+        resolveKill(t);
+      } else {
+        addEffect({ kind: 'boom', x: m.aimX, y: m.aimY, life: .6, r1: 9, color: '#1fd8ff' });
+        AudioSys.boom(false);
+      }
+      if (t) t.missileInbound = false;
+      continue;
+    }
+    m.vx = dx / d * m.speed; m.vy = dy / d * m.speed;
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    m.trail.push({ x: m.x, y: m.y });
+    if (m.trail.length > 12) m.trail.shift();
+  }
+  G.missiles = G.missiles.filter(m => m.alive);
+}
+
+/* ---------------- پیامدهای تصمیم‌ها ---------------- */
+function resolveKill(t) {
+  if (t.state !== 'alive') return;
+  const R0 = CFG.rewards;
+  let r, msg, cls;
+  switch (t.trueType) {
+    case 'hostile':
+      r = t.alerted ? R0.alertKill : R0.hostileKill;
+      G.stats.correct++; G.stats.kills++;
+      msg = 'متخاصم ' + t.id + ' منهدم شد' + (t.alerted ? ' (پس از اخطار)' : '');
+      cls = 'good'; AudioSys.killConfirm();
+      break;
+    case 'drone':
+      r = R0.droneKill;
+      G.stats.correct++; G.stats.kills++;
+      msg = 'پهپاد ' + t.id + ' منهدم شد';
+      cls = 'good'; AudioSys.killConfirm();
+      break;
+    case 'decoy':
+      r = R0.decoyKill;
+      G.stats.wrong++;
+      t.toldDecoy = true; t.sigChecked = true;
+      msg = t.id + ' یک فریب الکترونیکی بود — مهمات هدر رفت';
+      cls = 'warn'; AudioSys.boom(false);
+      break;
+    case 'civilian':
+    case 'friendly':
+      r = R0.civKill;
+      G.stats.wrong++;
+      msg = 'حادثه: ' + (t.trueType === 'civilian' ? 'هواپیمای غیرنظامی' : 'هواپیمای خودی') + ' ' + t.id + ' منهدم شد!';
+      cls = 'bad'; AudioSys.zoneHit();
+      break;
+    default:
+      r = R0.unknownKill;
+      G.stats.wrong++;
+      msg = t.id + ' (ناشناس) منهدم شد — تهدید تأیید نشده بود';
+      cls = 'bad'; AudioSys.boom(true);
+  }
+  addScore(r.p);
+  addCredits(Math.round(r.c * (r.c > 0 ? G.D.creditsMul : 1)));
+  addEffect({ kind: 'boom', x: t.x, y: t.y, life: .8, r1: t.trueType === 'hostile' ? 20 : 13, color: knownColorOf(t) });
+  log(msg + ' | امتیاز: ' + (r.p >= 0 ? '+' : '') + fa(r.p) + ' | اعتبار: ' + (r.c >= 0 ? '+' : '') + fa(r.c), cls);
+  destroyTarget(t, 'killed');
+  renderStats();
+}
+
+function resolveZone(t) {
+  if (t.zoneHandled || t.state !== 'alive') return;
+  const R0 = CFG.rewards;
+  switch (t.trueType) {
+    case 'hostile': {
+      const dmg = Math.round(R0.zoneHostile.dmg * G.D.damageMul);
+      addScore(R0.zoneHostile.p);
+      G.stats.wrong++;
+      addEffect({ kind: 'boom', x: t.x, y: t.y, life: 1, r1: 26, color: '#ff3b4e', big: true });
+      log('نفوذ! هدف متخاصم ' + t.id + ' به منطقه حفاظت‌شده رسید — پایگاه ' + fa(dmg) + '٪ آسیب دید', 'bad');
+      damageBase(dmg);
+      destroyTarget(t, 'penetrated');
+      break;
+    }
+    case 'drone': {
+      const dmg = Math.round(R0.zoneDrone.dmg * G.D.damageMul);
+      addScore(R0.zoneDrone.p);
+      G.stats.wrong++;
+      addEffect({ kind: 'boom', x: t.x, y: t.y, life: .8, r1: 16, color: '#ffb02e' });
+      log('پهپاد ' + t.id + ' روی منطقه حفاظت‌شده منفجر شد — پایگاه ' + fa(dmg) + '٪ آسیب دید', 'bad');
+      damageBase(dmg);
+      destroyTarget(t, 'penetrated');
+      break;
+    }
+    case 'decoy': {
+      addEffect({ kind: 'ripple', x: t.x, y: t.y, life: .9, r1: 18, color: TYPE_INFO.decoy.color });
+      if (t.allowed && t.toldDecoy) {
+        const r = R0.decoyDismiss;
+        addScore(r.p);
+        addCredits(r.c);
+        G.stats.correct++;
+        log('فریب الکترونیکی ' + t.id + ' در لبه منطقه متلاشی شد — مدیریت درست', 'good');
+      } else {
+        t.toldDecoy = true; t.sigChecked = true;
+        log('فریب الکترونیکی ' + t.id + ' در لبه منطقه متلاشی شد — بدون آسیب (فریب کور شد)', 'warn');
+      }
+      destroyTarget(t, 'fizzled');
+      break;
+    }
+    default: {
+      /* نقض حریم فضایی — عبور از روی منطقه بدون آسیب */
+      t.zoneHandled = true;
+      addScore(R0.zoneCiv.p);
+      G.stats.wrong++;
+      log('نقض حریم فضایی: ' + t.id + ' از روی منطقه حفاظت‌شده عبور کرد', 'warn');
+      break;
+    }
+  }
+  renderStats();
+}
+
+function resolveExit(t) {
+  const R0 = CFG.rewards;
+  if (t.diverted) {
+    const r = R0.divert;
+    addScore(r.p);
+    addCredits(Math.round(r.c * G.D.creditsMul));
+    G.stats.correct++;
+    log(t.id + ' به اخطار پاسخ داد و محدوده را ترک کرد | +' + fa(r.p) + ' امتیاز', 'good');
+  } else if (t.allowed) {
+    const r = R0.allow;
+    addScore(r.p);
+    addCredits(Math.round(r.c * G.D.creditsMul));
+    G.stats.correct++;
+    log(t.id + ' با مجوز عبور، محدوده را ترک کرد | +' + fa(r.p) + ' امتیاز', 'good');
+  } else {
+    addScore(R0.unprocessed.p);
+    G.stats.wrong++;
+    log(t.id + ' بدون هیچ تصمیمی از محدوده خارج شد', 'sys');
+  }
+  destroyTarget(t, 'exited');
+  renderStats();
+}
+
+function destroyTarget(t, cause) {
+  t.state = cause;
+  if (G.selected === t) { G.selected = null; renderSel(); }
+}
+
+function damageBase(v) {
+  G.integrity = Math.max(0, G.integrity - v);
+  document.body.classList.add('hit');
+  setTimeout(() => document.body.classList.remove('hit'), 130);
+  const wrap = $('#radarWrap');
+  wrap.classList.remove('shake');
+  void wrap.offsetWidth;
+  wrap.classList.add('shake');
+  AudioSys.zoneHit();
+  if (G.integrity <= 0) gameOver('zone');
+}
+
+/* ---------------- اسکن رادار و آشکارسازی تدریجی ---------------- */
+function sweptOver(prev, cur, brg) {
+  const swept = ((cur - prev) % 360 + 360) % 360;
+  if (swept < 1e-6) return false;
+  const d = ((brg - prev) % 360 + 360) % 360;
+  return d <= swept;
+}
+
+function detectRangeKm(t) {
+  const rk = rangeKm();
+  if (t.trueType === 'drone') return rk * (.45 + .18 * G.upg.accuracy); // سطح مقطع کم پهپاد
+  return rk;
+}
+
+function onSweepHit(t) {
+  t.sweepLit = 1;
+  t.sweepHits++;
+  t.trail.push({ x: t.x, y: t.y });
+  if (t.trail.length > 16) t.trail.shift();
+  if (!t.detected) {
+    t.detected = true;
+    log('تماس جدید: ' + t.id + ' — بیرنگ ' + fa(Math.round(bearingOf(t.x, t.y))) + '°، فاصله ' + fa(Math.round(hyp(t.x, t.y))) + ' کیلومتر', 'info');
+    AudioSys.tick();
+    return;
+  }
+  if (hyp(t.x, t.y) < rangeKm() * .75) AudioSys.tick();
+  /* استخراج تدریجی داده‌های پروازی در هر اسکن */
+  if (!t.reveal.speed) { if (Math.random() < revealChance()) t.reveal.speed = 1; }
+  else if (!t.reveal.hdg) { if (Math.random() < revealChance()) t.reveal.hdg = 1; }
+  else if (!t.reveal.alt) { if (Math.random() < revealChance()) t.reveal.alt = 1; }
+  /* شناسایی خودکار IFF با دقت سطح ۲ */
+  if (G.upg.accuracy >= 2 && !t.iffConfirmed && t.sweepHits >= 2 &&
+      (t.trueType === 'civilian' || t.trueType === 'friendly')) {
+    t.iffConfirmed = true;
+    t.reveal.type = 1;
+    if (!t.typeRevealed) { t.typeRevealed = true; G.stats.identified++; }
+    t.compliant = true;
+    log('پاسخ شناسه IFF از ' + t.id + ': ' + (t.trueType === 'civilian' ? 'غیرنظامی' : 'خودی') + ' — هدف تأیید شد', 'good');
+    AudioSys.identify();
+    if (G.selected === t) renderSel();
+  }
+  if (G.selected === t) renderSel();
+}
+
+/* ---------------- حلقه به‌روزرسانی منطق ---------------- */
+function stepUpdate(dt) {
+  if (G.screen !== 'playing') return;
+  G.gameTime += dt;
+  G.clockSec += dt * CFG.timeScale;
+  G.sweepPrev = G.sweepDeg;
+  G.sweepDeg = (G.sweepDeg + CFG.sweepDegPerSec * dt) % 360;
+
+  /* تولید اهداف موج */
+  const w = G.wave;
+  if (!w.done && w.spawned < w.total) {
+    w.timer -= dt;
+    if (w.timer <= 0) {
+      spawnTarget(w.plan[w.spawned]);
+      w.spawned++;
+      w.timer = w.interval * rand(.72, 1.3);
+    }
+  }
+
+  /* به‌روزرسانی اهداف */
+  for (const t of G.targets) {
+    if (t.state !== 'alive') continue;
+    /* پاسخ به اخطار رادیویی */
+    if (t.alertPending && G.gameTime >= t.alertAt) {
+      t.alertPending = false;
+      if (t.trueType === 'civilian' || t.trueType === 'friendly' || t.trueType === 'unknown') {
+        t.diverted = true;
+        t.compliant = true;
+        setVel(t);
+        log(t.id + ' به اخطار پاسخ داد و مسیر خود را اصلاح کرد', 'good');
+        AudioSys.identify();
+      } else if (t.trueType === 'decoy') {
+        log(t.id + ' به اخطار پاسخ نداد (پاسخ‌گو نیست)', 'warn');
+      } else {
+        t.boost = CFG.hostileBoost;
+        log('هدف ' + t.id + ' به اخطار پاسخ نداد — با سرعت بیشتر ادامه می‌دهد!', 'bad');
+      }
+      if (G.selected === t) renderSel();
+    }
+    /* حرکت */
+    if (t.vx === undefined || t.course === 'in' || t.diverted) setVel(t);
+    t.x += t.vx * dt;
+    t.y += t.vy * dt;
+    /* برخورد با منطقه حفاظت‌شده */
+    const d = hyp(t.x, t.y);
+    if (d <= CFG.zoneKm) {
+      resolveZone(t);
+      continue;
+    }
+    /* خروج از برد رادار — فقط اهداف تعقیب‌کنندهٔ پایگاه خارج نمی‌شوند */
+    if (d > rangeKm() + 12 && t.course !== 'in') {
+      resolveExit(t);
+      continue;
+    }
+    /* برخورد پرتو اسکن */
+    if (d <= detectRangeKm(t) && sweptOver(G.sweepPrev, G.sweepDeg, bearingOf(t.x, t.y))) {
+      onSweepHit(t);
+    }
+    /* افت روشنایی بلیپ */
+    t.sweepLit = Math.max(0, t.sweepLit - dt / 3.4);
+  }
+
+  /* حذف اهداف حل‌شده */
+  G.targets = G.targets.filter(t => t.state === 'alive');
+
+  updateMissiles(dt);
+
+  /* بررسی پایان موج و منابع */
+  checkWave();
+  G.doomT -= dt;
+  if (G.doomT <= 0) {
+    G.doomT = 1;
+    checkDoom();
+    document.body.classList.toggle('critical', G.integrity > 0 && G.integrity < 35);
+  }
+
+  /* همگام‌سازی رابط کاربری */
+  G.uiT1 += dt;
+  if (G.uiT1 >= .2) { G.uiT1 = 0; syncTop(); renderSel(); }
+  G.uiT2 += dt;
+  if (G.uiT2 >= .4) { G.uiT2 = 0; renderList(); renderStats(); }
+}
+
+function checkWave() {
+  const w = G.wave;
+  if (w.done) return;
+  if (w.spawned >= w.total && G.targets.length === 0 && G.missiles.length === 0) {
+    w.done = true;
+    onWaveComplete();
+  }
+}
+
+function onWaveComplete() {
+  const b = CFG.rewards.waveBase, l = G.level - 1;
+  const p = b.p + b.perLvl.p * l;
+  const c = Math.round((b.c + b.perLvl.c * l) * G.D.creditsMul);
+  addScore(p);
+  addCredits(c);
+  AudioSys.clear();
+  showBanner('موج ' + fa(G.level) + ' پاک‌سازی شد', 'پاداش موج: +' + fa(p) + ' امتیاز | +' + fa(c) + ' اعتبار');
+  log('موج ' + fa(G.level) + ' با موفقیت پاک‌سازی شد — پاداش: +' + fa(p) + ' امتیاز، +' + fa(c) + ' اعتبار', 'good');
+  syncTop();
+  setTimeout(() => { if (G.screen === 'playing' && G.wave.done) openShop(); }, 1100);
+}
+
+function checkDoom() {
+  const threat = G.targets.some(t => t.state === 'alive' && !t.diverted && !t.compliant &&
+    (t.trueType === 'hostile' || t.trueType === 'drone'));
+  if (threat && G.ammo <= 0 && G.missiles.length === 0 && G.credits < missileCost()) {
+    log('منابع حیاتی تمام شد — سامانه دفاعی ناتوان از مقابله است', 'bad');
+    gameOver('res');
+  }
+}
+
+/* ---------------- پایان بازی ---------------- */
+function gameOver(cause) {
+  if (G.screen === 'over') return;
+  G.screen = 'over';
+  G.paused = false;
+  G.selected = null;
+  renderSel();
+  document.body.classList.remove('critical');
+  const newRec = G.score > G.best;
+  if (newRec) { G.best = G.score; store('sh_best', String(G.best)); }
+  AudioSys.fail();
+  $('#overCause').textContent = cause === 'zone'
+    ? 'منطقه حفاظت‌شده از دست رفت — یکپارچگی پایگاه به صفر رسید'
+    : 'منابع حیاتی (مهمات و اعتبار) تمام شد — سامانه دفاعی ناتوان از مقابله با تهدید فعال بود';
+  $('#overScore').textContent = fa(G.score);
+  $('#overBest').textContent = fa(G.best);
+  $('#overWaves').textContent = fa(Math.max(0, G.level - (G.wave.done ? 0 : 1)));
+  $('#overIdent').textContent = fa(G.stats.identified);
+  $('#overCorrect').textContent = fa(G.stats.correct);
+  $('#overWrong').textContent = fa(G.stats.wrong);
+  $('#overKills').textContent = fa(G.stats.kills);
+  $('#overNewRecord').classList.toggle('hidden', !newRec);
+  log('پایان مأموریت — امتیاز نهایی: ' + fa(G.score), 'bad');
+  setTimeout(() => { if (G.screen === 'over') openModal('modalOver'); }, 900);
+}
+
+/* ---------------- جلوه‌ها ---------------- */
+function addEffect(e) {
+  e.age = 0;
+  e.r0 = e.r0 || 2;
+  e.sparks = [];
+  const n = e.kind === 'boom' ? 10 : 14;
+  for (let i = 0; i < n; i++) e.sparks.push(rand(0, 6.28));
+  G.effects.push(e);
+}
+/* ============================================================
+   رندر رادار: Canvas خالص — فسفر، اسکن چرخشی، بلیپ‌ها، جلوه‌ها
+   ============================================================ */
+const R = {
+  cv: null, ctx: null,
+  tr: null, tctx: null,     // بوم فسفر (رد پایای اسکن)
+  sq: 0, dpr: 1,
+  init() {
+    R.cv = $('#radar');
+    R.ctx = R.cv.getContext('2d');
+    R.tr = document.createElement('canvas');
+    R.tctx = R.tr.getContext('2d');
+    R.resize();
+    window.addEventListener('resize', R.resize);
+    if (window.ResizeObserver) new ResizeObserver(() => R.resize()).observe($('#radarWrap'));
+  },
+  resize() {
+    const wrap = $('#radarWrap');
+    const s = Math.max(220, Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight)));
+    R.dpr = Math.min(2, window.devicePixelRatio || 1);
+    R.sq = s;
+    for (const c of [R.cv, R.tr]) {
+      c.width = Math.floor(s * R.dpr);
+      c.height = Math.floor(s * R.dpr);
+    }
+    R.cv.style.width = s + 'px';
+    R.cv.style.height = s + 'px';
+    R.tctx.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
+    R.tctx.clearRect(0, 0, s, s);
+  },
+  geo() {
+    const s = R.sq, cx = s / 2, cy = s / 2;
+    const rad = s / 2 - 26;
+    const ppk = rad / rangeKm();
+    return { s, cx, cy, rad, ppk };
+  },
+};
+
+function drawGame() {
+  const c = R.ctx;
+  const { s, cx, cy, rad, ppk } = R.geo();
+  const rk = rangeKm();
+  c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
+  c.clearRect(0, 0, s, s);
+
+  /* پس‌زمینه */
+  const bg = c.createRadialGradient(cx, cy, 0, cx, cy, rad);
+  bg.addColorStop(0, 'rgba(3,34,23,.92)');
+  bg.addColorStop(.72, 'rgba(2,20,14,.9)');
+  bg.addColorStop(1, 'rgba(1,9,6,.95)');
+  c.fillStyle = bg;
+  c.beginPath();
+  c.arc(cx, cy, rad + 24, 0, 6.2832);
+  c.fill();
+
+  /* حلقه‌های برد */
+  c.lineWidth = 1;
+  for (let i = 1; i <= 4; i++) {
+    const r = rad * i / 4;
+    c.strokeStyle = 'rgba(0,255,157,' + (.09 + i * .02) + ')';
+    c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
+    const lp = ptFromBrg(33, r);
+    c.fillStyle = 'rgba(99,164,135,.75)';
+    c.font = '9px Tahoma,sans-serif';
+    c.textAlign = 'center';
+    c.fillText(fa(Math.round(rk * i / 4)) + ' km', cx + lp.x * 1 + 2, cy - lp.y * 1 - 3);
+  }
+  /* تارهای قطبی */
+  c.strokeStyle = 'rgba(0,255,157,.07)';
+  for (let b = 0; b < 360; b += 30) {
+    const p = ptFromBrg(b, rad);
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(cx + p.x, cy - p.y);
+    c.stroke();
+  }
+  /* برچسب بیرنگ‌ها */
+  c.fillStyle = 'rgba(0,255,157,.5)';
+  c.font = '9px Tahoma,sans-serif';
+  for (let b = 0; b < 360; b += 30) {
+    const p = ptFromBrg(b, rad + 12);
+    c.fillText(fa(b) + '°', cx + p.x, cy - p.y + 3);
+  }
+
+  /* لبه بیرونی */
+  c.strokeStyle = 'rgba(0,255,157,.5)';
+  c.lineWidth = 1.5;
+  c.beginPath(); c.arc(cx, cy, rad, 0, 6.2832); c.stroke();
+
+  /* ---------- بوم فسفر: رد پایا اسکن ---------- */
+  const tc = R.tctx;
+  tc.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
+  tc.globalCompositeOperation = 'destination-out';
+  tc.fillStyle = 'rgba(0,0,0,.045)';
+  tc.fillRect(0, 0, s, s);
+  tc.globalCompositeOperation = 'source-over';
+  const a0 = (G._framePrev - 90) * D2R;
+  const a1 = (G.sweepDeg - 90) * D2R;
+  if (a1 >= a0) {
+    tc.beginPath();
+    tc.moveTo(cx, cy);
+    tc.arc(cx, cy, rad, a0, a1);
+    tc.closePath();
+    tc.fillStyle = 'rgba(0,255,157,.13)';
+    tc.fill();
+  }
+  c.drawImage(R.tr, 0, 0, s, s);
+
+  /* خط لبه اسکن */
+  c.save();
+  c.shadowColor = 'rgba(0,255,157,.9)';
+  c.shadowBlur = 12;
+  c.strokeStyle = 'rgba(200,255,230,.85)';
+  c.lineWidth = 1.6;
+  const swp = ptFromBrg(G.sweepDeg, rad);
+  c.beginPath();
+  c.moveTo(cx, cy);
+  c.lineTo(cx + swp.x, cy - swp.y);
+  c.stroke();
+  c.restore();
+
+  /* نویز پس‌زمینه کنار پرتو */
+  for (let i = 0; i < 22; i++) {
+    const b = G.sweepDeg - rand(0, 28);
+    const r = rand(rad * .12, rad);
+    const p = ptFromBrg(b, r);
+    c.fillStyle = 'rgba(0,255,157,' + rand(.03, .11) + ')';
+    c.fillRect(cx + p.x, cy - p.y, 1.4, 1.4);
+  }
+
+  /* ---------- منطقه حفاظت‌شده ---------- */
+  const zr = CFG.zoneKm * ppk;
+  const inbound = G.targets.some(t => t.state === 'alive' && isZoneBound(t) && !t.diverted);
+  const pulse = inbound ? (Math.sin(G.gameTime * 6) * .5 + .5) : 0;
+  c.save();
+  if (inbound) { c.shadowColor = 'rgba(255,59,78,.8)'; c.shadowBlur = 8 + pulse * 14; }
+  c.strokeStyle = inbound ? 'rgba(255,59,78,' + (.65 + pulse * .35) + ')' : 'rgba(255,59,78,.55)';
+  c.lineWidth = 1.6;
+  c.beginPath(); c.arc(cx, cy, zr, 0, 6.2832); c.stroke();
+  c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(255,59,78,.28)';
+  c.lineWidth = 1;
+  c.beginPath(); c.arc(cx, cy, zr * .78, 0, 6.2832); c.stroke();
+  /* تیک‌های شعاعی منطقه */
+  for (let b = 0; b < 360; b += 30) {
+    const p1 = ptFromBrg(b, zr * .78), p2 = ptFromBrg(b, zr);
+    c.beginPath();
+    c.moveTo(cx + p1.x, cy - p1.y);
+    c.lineTo(cx + p2.x, cy - p2.y);
+    c.stroke();
+  }
+  /* نماد پایگاه در مرکز */
+  c.strokeStyle = 'rgba(255,59,78,.9)';
+  c.lineWidth = 1.4;
+  c.beginPath();
+  c.moveTo(cx - 6, cy); c.lineTo(cx + 6, cy);
+  c.moveTo(cx, cy - 6); c.lineTo(cx, cy + 6);
+  c.stroke();
+  c.beginPath(); c.arc(cx, cy, 2.2, 0, 6.2832);
+  c.fillStyle = 'rgba(255,59,78,.9)'; c.fill();
+  c.fillStyle = 'rgba(255,59,78,.75)';
+  c.font = '9.5px Tahoma,sans-serif';
+  c.textAlign = 'center';
+  c.fillText('منطقه حفاظت‌شده', cx, cy + zr + 12);
+  c.restore();
+
+  /* ---------- ردها و بلیپ اهداف ---------- */
+  c.textAlign = 'left';
+  for (const t of G.targets) {
+    if (!t.detected) continue;
+    const b = t.sweepLit;
+    const isSel = t === G.selected;
+    if (b <= .02 && !isSel) continue;
+    const sx = cx + t.x * ppk, sy = cy - t.y * ppk;
+    const col = knownColorOf(t);
+    /* رد مسیر (تاریخچه نقاط اسکن) */
+    for (let i = 0; i < t.trail.length; i++) {
+      const p = t.trail[i];
+      const al = ((i + 1) / t.trail.length) * .4 * (.3 + .7 * Math.max(b, .15));
+      c.fillStyle = col;
+      c.globalAlpha = al;
+      c.fillRect(cx + p.x * ppk - 1, cy - p.y * ppk - 1, 2, 2);
+    }
+    c.globalAlpha = 1;
+    /* بلیپ */
+    const info = TYPE_INFO[t.trueType];
+    const br = info.size * (.75 + .45 * b);
+    c.save();
+    c.shadowColor = col;
+    c.shadowBlur = 4 + 9 * b + (isSel ? 8 : 0);
+    c.fillStyle = col;
+    c.globalAlpha = clamp(b, .14, 1);
+    c.beginPath(); c.arc(sx, sy, br, 0, 6.2832); c.fill();
+    /* نشانگر جهت (در صورت آشکار شدن) */
+    if (t.reveal.hdg) {
+      const errH = t.errHdg * noiseScale() * 30;
+      const hp = ptFromBrg(t.hdgDeg + errH, 9);
+      c.strokeStyle = col;
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(sx, sy);
+      c.lineTo(sx + hp.x, sy - hp.y);
+      c.stroke();
+    }
+    c.restore();
+    c.globalAlpha = 1;
+    /* برچسب شناسه */
+    if (b > .5 || isSel) {
+      c.fillStyle = col;
+      c.font = (isSel ? 'bold 10px' : '9px') + ' Tahoma,sans-serif';
+      c.fillText(t.id, sx + 8, sy - 6);
+    }
+    /* نشانگر هدف انتخاب‌شده */
+    if (isSel) {
+      const rot = G.gameTime * 1.6;
+      c.strokeStyle = 'rgba(255,255,255,.8)';
+      c.lineWidth = 1.2;
+      for (let k = 0; k < 2; k++) {
+        c.beginPath();
+        c.arc(sx, sy, 11, rot + k * Math.PI, rot + k * Math.PI + 1.5);
+        c.stroke();
+      }
+      /* خط بیرنگ از مرکز */
+      c.setLineDash([3, 4]);
+      c.strokeStyle = 'rgba(31,216,255,.3)';
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(sx, sy); c.stroke();
+      c.setLineDash([]);
+      /* مختصات در میانه خط */
+      const dKm = Math.round(hyp(t.x, t.y));
+      const brgT = Math.round(bearingOf(t.x, t.y));
+      c.fillStyle = 'rgba(31,216,255,.85)';
+      c.font = '9px Tahoma,sans-serif';
+      c.fillText(fa(brgT) + '° / ' + fa(dKm) + 'km', (cx + sx) / 2 + 6, (cy + sy) / 2 - 4);
+    }
+  }
+
+  /* ---------- موشک‌ها ---------- */
+  for (const m of G.missiles) {
+    const sx = cx + m.x * ppk, sy = cy - m.y * ppk;
+    for (let i = 0; i < m.trail.length; i++) {
+      const p = m.trail[i];
+      c.fillStyle = 'rgba(31,216,255,' + ((i + 1) / m.trail.length * .5) + ')';
+      c.fillRect(cx + p.x * ppk - 1, cy - p.y * ppk - 1, 2, 2);
+    }
+    const ang = Math.atan2(-m.vy, m.vx);
+    c.save();
+    c.translate(sx, sy);
+    c.rotate(ang);
+    c.shadowColor = 'rgba(31,216,255,.9)';
+    c.shadowBlur = 8;
+    c.fillStyle = '#e8fbff';
+    c.beginPath();
+    c.moveTo(5, 0); c.lineTo(-4, 3); c.lineTo(-4, -3);
+    c.closePath(); c.fill();
+    c.restore();
+  }
+
+  /* ---------- جلوه‌ها (انفجار/فریب) ---------- */
+  for (let i = G.effects.length - 1; i >= 0; i--) {
+    const e = G.effects[i];
+    const k = e.age / e.life;
+    if (k >= 1) { G.effects.splice(i, 1); continue; }
+    const sx = cx + e.x * ppk, sy = cy - e.y * ppk;
+    const rr = e.r0 + k * e.r1;
+    c.save();
+    c.globalAlpha = 1 - k;
+    c.strokeStyle = e.color;
+    c.lineWidth = 2 - k;
+    c.shadowColor = e.color;
+    c.shadowBlur = 10;
+    c.beginPath(); c.arc(sx, sy, rr, 0, 6.2832); c.stroke();
+    if (e.kind === 'boom') {
+      c.lineWidth = 1;
+      for (const a of e.sparks) {
+        const l = rr * .8;
+        c.beginPath();
+        c.moveTo(sx + Math.cos(a) * rr * .4, sy + Math.sin(a) * rr * .4);
+        c.lineTo(sx + Math.cos(a) * (rr * .4 + l), sy + Math.sin(a) * (rr * .4 + l));
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
+  c.shadowBlur = 0;
+}
+
+/* ---------------- رادار پس‌زمینه منو ---------------- */
+const M = { deg: 0, blips: [], lastSpawn: 0 };
+function drawMenuRadar(dt) {
+  const cv = $('#menuRadar');
+  if (!cv.width) return;
+  const c = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  const cx = w / 2, cy = h / 2;
+  const rad = Math.min(w, h) * .42;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, w, h);
+  M.deg = (M.deg + 70 * dt) % 360;
+  /* حلقه‌ها */
+  c.lineWidth = 1;
+  for (let i = 1; i <= 3; i++) {
+    c.strokeStyle = 'rgba(0,255,157,' + (.06 + i * .02) + ')';
+    c.beginPath(); c.arc(cx, cy, rad * i / 3, 0, 6.2832); c.stroke();
+  }
+  for (let b = 0; b < 360; b += 45) {
+    const p = ptFromBrg(b, rad);
+    c.strokeStyle = 'rgba(0,255,157,.05)';
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + p.x, cy - p.y); c.stroke();
+  }
+  /* بلیپ‌های نمایشی */
+  if (M.blips.length < 7 || Math.random() < .008) {
+    M.blips.push({ b: rand(0, 360), r: rand(.2, 1), lit: 1, drift: rand(.02, .12) });
+  }
+  for (let i = M.blips.length - 1; i >= 0; i--) {
+    const bl = M.blips[i];
+    bl.r += bl.drift * dt;
+    if (bl.r > 1) { M.blips.splice(i, 1); continue; }
+    if (sweptOver((M.deg - 70 * dt + 360) % 360, M.deg, bl.b)) bl.lit = 1;
+    bl.lit = Math.max(0, bl.lit - dt / 3);
+    if (bl.lit <= 0) continue;
+    const p = ptFromBrg(bl.b, rad * bl.r);
+    c.fillStyle = 'rgba(0,255,157,' + (bl.lit * .8) + ')';
+    c.shadowColor = 'rgba(0,255,157,.8)';
+    c.shadowBlur = 8;
+    c.beginPath(); c.arc(cx + p.x, cy - p.y, 2.6, 0, 6.2832); c.fill();
+    c.shadowBlur = 0;
+  }
+  /* پرتو اسکن با رد گرادیانی */
+  for (let i = 0; i < 26; i++) {
+    const ang = (M.deg - i * 2.2 - 90) * D2R;
+    c.strokeStyle = 'rgba(0,255,157,' + (.16 * (1 - i / 26)) + ')';
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+    c.stroke();
+  }
+}
+/* ============================================================
+   رابط کاربری، ورودی، صفحه‌ها، حلقه اصلی و راه‌اندازی
+   ============================================================ */
+
+/* ---------------- گزارش رویداد و توست و بنر ---------------- */
+function log(msg, cls) {
+  const el = document.createElement('div');
+  el.className = 'logRow l-' + (cls || 'info');
+  const t = document.createElement('span');
+  t.className = 'lt';
+  t.textContent = '[' + fmtClock(5 * 3600 + 42 * 60 + G.clockSec) + ']';
+  el.appendChild(t);
+  el.appendChild(document.createTextNode(msg));
+  const list = $('#logList');
+  list.prepend(el);
+  while (list.children.length > 80) list.removeChild(list.lastChild);
+}
+
+function toast(msg, cls) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (cls || '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.classList.add('out'), 2100);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function showBanner(title, sub) {
+  $('#bannerTitle').textContent = title;
+  $('#bannerSub').textContent = sub || '';
+  const el = $('#waveBanner');
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+
+/* ---------------- مودال‌ها ---------------- */
+function openModal(id) { $('#' + id).classList.remove('hidden'); }
+function closeModal(id) { $('#' + id).classList.add('hidden'); }
+
+/* ---------------- نوار بالایی ---------------- */
+function integrityClass(v) { return v > 60 ? 'var(--green)' : v > 30 ? 'var(--amber)' : 'var(--red)'; }
+
+function syncTop() {
+  $('#hudWave').textContent = 'موج ' + fa(G.level) + ' — ' + fa(Math.min(G.wave.spawned, G.wave.total)) + '/' + fa(G.wave.total);
+  $('#hudScore').textContent = fa(G.score);
+  $('#hudCredits').textContent = fa(G.credits);
+  $('#hudAmmo').textContent = fa(G.ammo) + ' / ' + fa(ammoMax());
+  $('#hudAmmo').parentElement.classList.toggle('bad', G.ammo === 0);
+  $('#hudClock').textContent = fmtClock(5 * 3600 + 42 * 60 + G.clockSec);
+  const pct = Math.round(G.integrity);
+  $('#integrityBar').style.width = pct + '%';
+  $('#integrityBar').style.background = integrityClass(G.integrity);
+  $('#integrityBar2').style.width = pct + '%';
+  $('#integrityBar2').style.background = integrityClass(G.integrity);
+  $('#integrityPct').textContent = fa(pct) + '٪';
+  $('#integrityPct2').textContent = fa(pct) + '٪';
+  $('#scanBearing').innerHTML = 'زاویه اسکن: <b>' + fa(Math.round(G.sweepDeg)) + '°</b>';
+  /* وضعیت منطقه */
+  const z = $('#zoneStatusText');
+  const fight = G.targets.some(t => t.state === 'alive' && isZoneBound(t) && !t.diverted);
+  if (fight) { z.textContent = 'نبرد فعال — تهدید در محدوده'; z.className = 'fight'; }
+  else if (G.integrity < 40) { z.textContent = 'بحرانی — ترمیم اضطراری'; z.className = 'warn2'; }
+  else { z.textContent = 'امن'; z.className = 'ok'; }
+  $('#costLineInvest').textContent = fa(investCost());
+  $('#costLineMissile').textContent = fa(missileCost());
+}
+
+/* ---------------- پنل آمار ---------------- */
+function renderStats() {
+  $('#stIdent').textContent = fa(G.stats.identified);
+  const th = G.targets.filter(t => t.state === 'alive' && isZoneBound(t) && !t.diverted).length;
+  $('#stThreats').textContent = fa(th);
+  $('#stCorrect').textContent = fa(G.stats.correct);
+  $('#stWrong').textContent = fa(G.stats.wrong);
+  $('#stKills').textContent = fa(G.stats.kills);
+}
+
+/* ---------------- پنل هدف انتخاب‌شده ---------------- */
+function renderSel() {
+  const t = G.selected;
+  const empty = $('#selEmpty'), body = $('#selBody'), btn = $('#btnDeselect');
+  $('#costInvest').textContent = fa(investCost()) + ' اعتبار';
+  $('#costAlert').textContent = fa(alertCost()) + ' اعتبار';
+  $('#costIntercept').textContent = fa(missileCost()) + ' اعتبار + ۱ مهمات';
+  if (!t) {
+    empty.classList.remove('hidden');
+    body.classList.add('hidden');
+    btn.classList.add('hidden');
+    setActionButtons(null);
+    return;
+  }
+  empty.classList.add('hidden');
+  body.classList.remove('hidden');
+  btn.classList.remove('hidden');
+  const col = knownColorOf(t);
+  $('#selId').textContent = t.id;
+  $('#selId').style.color = col;
+  $('#selId').style.textShadow = '0 0 8px ' + col;
+  /* وضعیت */
+  const st = $('#selState');
+  if (t.diverted) { st.textContent = 'در حال ترک محدوده'; st.className = ''; }
+  else if (isZoneBound(t)) { st.textContent = 'در حال نزدیک شدن به منطقه'; st.className = 'threatState'; }
+  else { st.textContent = 'در حال عبور از محدوده'; st.className = ''; }
+  /* مقادیر با آشکارسازی تدریجی و نویز */
+  const ns = noiseScale();
+  const typeL = typeLabelOf(t);
+  setVal('#selType', typeL, typeL === null);
+  setVal('#selSpeed', t.reveal.speed ? fa(Math.round(t.speedKmh * (1 + t.errSpd * ns))) + ' km/h' : null, !t.reveal.speed);
+  setVal('#selAlt', t.reveal.alt ? fa(Math.round(t.altM * (1 + t.errAlt * ns))) + ' m' : null, !t.reveal.alt);
+  setVal('#selHdg', t.reveal.hdg ? fa(Math.round(t.hdgDeg + t.errHdg * ns * 30)) + '°' : null, !t.reveal.hdg);
+  setVal('#selBrng', fa(Math.round(bearingOf(t.x, t.y))) + '°', false);
+  const dKm = Math.round(hyp(t.x, t.y) - CFG.zoneKm);
+  setVal('#selDist', dKm > 0 ? fa(dKm) + ' km' : 'داخل منطقه!', false);
+  /* تهدید */
+  const tb = $('#selThreatBar'), tt = $('#selThreatTxt');
+  if (t.reveal.threat) {
+    tb.style.width = t.threatEst + '%';
+    tb.style.background = t.threatEst > 50 ? 'var(--red)' : t.threatEst > 25 ? 'var(--amber)' : 'var(--green)';
+    tt.textContent = fa(t.threatEst) + '٪ — ' + threatWord(t.threatEst);
+    tt.style.color = t.threatEst > 50 ? 'var(--red)' : 'var(--text)';
+  } else {
+    tb.style.width = '0%';
+    tt.textContent = 'در حال ارزیابی';
+    tt.style.color = 'var(--dim)';
+  }
+  /* امضا */
+  const sig = $('#selSig');
+  if (t.toldDecoy) { sig.textContent = 'ناهمخوان — فریب الکترونیکی'; sig.className = 'v bad'; }
+  else if (t.sigChecked) {
+    sig.textContent = (t.trueType === 'hostile' || t.trueType === 'drone') ? 'فعال — تهدید واقعی' : 'عادی';
+    sig.className = (t.trueType === 'hostile' || t.trueType === 'drone') ? 'v ok' : 'v';
+  }
+  else { sig.textContent = '—'; sig.className = 'v unknownVal'; }
+  /* داده‌های کسب‌شده */
+  const fields = ['speed', 'hdg', 'alt', 'type', 'threat'];
+  let got = fields.filter(f => t.reveal[f]).length + (t.sigChecked ? 1 : 0);
+  $('#selPips').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i < got));
+  setActionButtons(t);
+}
+
+function setVal(sel, text, unknown) {
+  const el = $(sel);
+  el.textContent = text === null || text === undefined ? '—' : text;
+  el.classList.toggle('unknownVal', !!unknown);
+}
+
+function setActionButtons(t) {
+  const hint = $('#actionHint');
+  if (!t) {
+    $('#btnInvest').disabled = true;
+    $('#btnAlert').disabled = true;
+    $('#btnAllow').disabled = true;
+    $('#btnIntercept').disabled = true;
+    hint.textContent = '';
+    return;
+  }
+  const inv = $('#btnInvest'), al = $('#btnAlert'), ow = $('#btnAllow'), it = $('#btnIntercept');
+  let h = '';
+  inv.disabled = !canAct(t) || t.investCount >= CFG.maxInvest || G.credits < investCost();
+  if (canAct(t)) h = t.investCount >= CFG.maxInvest ? 'حداکثر بررسی برای این هدف انجام شده است' : (G.credits < investCost() ? 'اعتبار کافی برای بررسی نیست' : '');
+  al.disabled = !canAct(t) || t.alerted || t.compliant || G.credits < alertCost();
+  if (canAct(t) && !h) h = t.alerted ? 'اخطار قبلاً ارسال شده است' : (t.compliant ? 'هدف پاسخ‌گو و تأییدشده است' : (G.credits < alertCost() ? 'اعتبار کافی نیست' : ''));
+  ow.disabled = !canAct(t) || t.allowed;
+  if (canAct(t) && !h) h = t.allowed ? 'مجوز عبور صادر شده است' : '';
+  it.disabled = !canAct(t) || t.compliant || t.missileInbound || G.ammo <= 0 || G.credits < missileCost();
+  if (canAct(t) && !h) {
+    if (t.compliant) h = 'رهگیری اهداف تأییدشده بی‌خطر امکان‌پذیر نیست';
+    else if (t.missileInbound) h = 'موشک در مسیر است';
+    else if (G.ammo <= 0) h = 'مهمات تمام شده است — شارژ در پایان موج';
+    else if (G.credits < missileCost()) h = 'اعتبار کافی برای شلیک موشک نیست';
+    else if (t.trueType === 'decoy' && t.toldDecoy) h = 'این هدف فریب الکترونیکی است — شلیک توصیه نمی‌شود';
+    else h = '';
+  }
+  hint.textContent = h;
+}
+
+/* ---------------- فهرست اهداف ---------------- */
+function renderList() {
+  const list = $('#targetsList');
+  const arr = G.targets
+    .filter(t => t.state === 'alive' && t.detected)
+    .sort((a, b) => hyp(a.x, a.y) - hyp(b.x, b.y));
+  $('#tCount').textContent = '(' + fa(arr.length) + ')';
+  if (!arr.length) {
+    list.innerHTML = '<div class="tEmpty">' + (G.wave.spawned < G.wave.total ? 'در انتظار ورود اهداف به محدوده...' : 'هدفی روی اسکن نیست') + '</div>';
+    return;
+  }
+  let html = '';
+  for (const t of arr) {
+    const d = Math.round(hyp(t.x, t.y));
+    const col = knownColorOf(t);
+    html += '<div class="tRow' + (t === G.selected ? ' sel' : '') + '" data-id="' + t.id + '">' +
+      '<i class="dot" style="color:' + col + '"></i>' +
+      '<span class="tid">' + t.id + '</span>' +
+      '<span class="tinfo">' + fa(Math.round(bearingOf(t.x, t.y))) + '° · ' + fa(d) + 'km</span>' +
+      (t.missileInbound ? '<span class="tflag">موشک</span>' : '') +
+      (t.diverted ? '<span class="tflag" style="color:var(--cyan);border-color:rgba(31,216,255,.4)">ترک</span>' : '') +
+      '</div>';
+  }
+  list.innerHTML = html;
+}
+
+/* ---------------- فروشگاه ارتقا ---------------- */
+function openShop() {
+  G.screen = 'shop';
+  $('#shopCredits').textContent = fa(G.credits);
+  const s = G.wave.startStats || { c: 0, w: 0, cr: 0 };
+  const dc = G.stats.correct - s.c, dw = G.stats.wrong - s.w, dcr = G.credits - s.cr;
+  $('#shopSummary').innerHTML =
+    '<span class="sChip">تصمیم درست این موج: <b>' + fa(dc) + '</b></span>' +
+    '<span class="sChip">تصمیم غلط: <b style="color:var(--red)">' + fa(dw) + '</b></span>' +
+    '<span class="sChip">اعتبار کسب‌شده: <b>+' + fa(dcr) + '</b></span>' +
+    '<span class="sChip">مهمات برای موج بعد شارژ شد: <b>' + fa(ammoMax()) + '</b></span>';
+  buildShopGrid();
+  openModal('modalShop');
+  renderList();
+}
+
+function buildShopGrid() {
+  const grid = $('#shopGrid');
+  grid.innerHTML = '';
+  for (const u of UPGS) {
+    const lvl = G.upg[u.key];
+    const maxed = lvl >= u.max;
+    const cost = maxed ? 0 : u.cost[lvl];
+    const card = document.createElement('div');
+    card.className = 'shopCard' + (maxed ? ' maxed' : '');
+    let pips = '';
+    for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
+    card.innerHTML =
+      '<span class="scTag">' + u.tag + '</span>' +
+      '<span class="scName">' + u.name + '</span>' +
+      '<span class="pips">' + pips + '</span>' +
+      '<span class="scDesc">' + u.desc(lvl) + '</span>';
+    const b = document.createElement('button');
+    b.className = 'btn' + (maxed ? '' : ' primary');
+    b.textContent = maxed ? 'حداکثر سطح' : 'ارتقا — ' + fa(cost) + ' اعتبار';
+    b.disabled = maxed || G.credits < cost;
+    b.addEventListener('click', () => {
+      if (maxed || G.credits < cost) { AudioSys.deny(); return; }
+      addCredits(-cost);
+      G.upg[u.key]++;
+      if (u.key === 'ammo') G.ammo = ammoMax();
+      AudioSys.buy();
+      log('ارتقا نصب شد: ' + u.name + ' — سطح ' + fa(G.upg[u.key]), 'good');
+      $('#shopCredits').textContent = fa(G.credits);
+      buildShopGrid();
+      syncTop();
+      renderSel();
+    });
+    card.appendChild(b);
+    grid.appendChild(card);
+  }
+}
+
+function closeShopAndNext() {
+  closeModal('modalShop');
+  G.screen = 'playing';
+  startWave(G.level + 1);
+  renderList();
+}
+
+/* ---------------- صفحه‌ها ---------------- */
+function showScreen(name) {
+  $('#menuScreen').classList.toggle('hidden', name !== 'menu');
+  $('#gameScreen').classList.toggle('hidden', name === 'menu');
+  if (name === 'menu') $('#menuBest').textContent = fa(G.best);
+  else requestAnimationFrame(() => R.resize());  /* هم‌اندازه‌سازی رادار پس از نمایان شدن صفحه */
+}
+
+function pauseGame() {
+  if (G.screen !== 'playing' || G.paused) return;
+  G.paused = true;
+  openModal('modalPause');
+}
+function resumeGame() {
+  closeModal('modalPause');
+  G.paused = false;
+}
+
+/* ---------------- ورودی رادار ---------------- */
+function canvasPick(px, py) {
+  const { cx, cy, ppk } = R.geo();
+  let best = null, bestD = 22;
+  for (const t of G.targets) {
+    if (t.state !== 'alive' || !t.detected) continue;
+    const sx = cx + t.x * ppk, sy = cy - t.y * ppk;
+    const d = hyp(sx - px, sy - py);
+    if (d < bestD) { bestD = d; best = t; }
+  }
+  return best;
+}
+
+function radarPointer(e) {
+  if (G.screen !== 'playing' || G.paused) return;
+  const rect = R.cv.getBoundingClientRect();
+  const px = e.clientX - rect.left, py = e.clientY - rect.top;
+  const t = canvasPick(px, py);
+  if (t) {
+    G.selected = t;
+    AudioSys.click();
+    renderSel();
+    renderList();
+  } else if (G.selected) {
+    G.selected = null;
+    renderSel();
+    renderList();
+  }
+}
+
+/* ---------------- عمل رابط کاربری برای اقدامات ---------------- */
+function uiAct(name) {
+  const t = G.selected;
+  if (!t) { toast('ابتدا هدفی روی رادار انتخاب کنید', 'warn'); return; }
+  if (name === 'invest') actInvestigate(t);
+  else if (name === 'alert') actAlert(t);
+  else if (name === 'allow') actAllow(t);
+  else if (name === 'intercept') actIntercept(t);
+}
+
+/* ---------------- صدا: به‌روزرسانی برچسب‌ها ---------------- */
+function refreshSoundLabels() {
+  const txt = 'صدا: ' + (AudioSys.muted ? 'بی‌صدا' : 'روشن');
+  $('#btnMute').textContent = txt;
+  $('#btnSoundTop').textContent = txt;
+}
+
+/* ---------------- حلقه اصلی ---------------- */
+let lastT = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - lastT) / 1000;
+  lastT = now;
+  if (dt > .1) dt = .1;
+  if (dt <= 0) dt = .001;
+
+  if (G.screen === 'playing' && !G.paused) {
+    /* تفکیک گام زمانی برای شبیه‌سازی پایدار (با پشتیبانی شتاب اشکال‌زدایی) */
+    G._framePrev = G.sweepDeg;
+    let total = dt * G.debugMul;
+    let guard = 0;
+    while (total > 1e-4 && guard++ < 600) {
+      const st = Math.min(.033, total);
+      stepUpdate(st);
+      total -= st;
+      if (G.screen !== 'playing') break;
+    }
+  } else if (G.screen === 'shop' || G.screen === 'over') {
+    G._framePrev = G.sweepDeg;
+    G.sweepDeg = (G.sweepDeg + CFG.sweepDegPerSec * dt * .55) % 360;  /* اسکن آرام پس‌زمینه */
+  }
+
+  /* جلوه‌ها در حالت رندر پیر می‌شوند (جز در توقف) */
+  if (!G.paused) {
+    for (let i = G.effects.length - 1; i >= 0; i--) {
+      G.effects[i].age += dt;
+      if (G.effects[i].age >= G.effects[i].life + .05) G.effects.splice(i, 1);
+    }
+  }
+
+  if (G.screen === 'menu') drawMenuRadar(dt);
+  else drawGame();
+}
+
+/* ---------------- راه‌اندازی و اتصال رویدادها ---------------- */
+function bindUI() {
+  /* منو */
+  $('#btnStart').addEventListener('click', () => { AudioSys.ensure(); AudioSys.click(); startGame(G.diff); });
+  $('#btnGuide').addEventListener('click', () => { AudioSys.ensure(); AudioSys.click(); openModal('modalGuide'); });
+  $('#btnGuideClose').addEventListener('click', () => { AudioSys.click(); closeModal('modalGuide'); });
+  $('#btnGuideOk').addEventListener('click', () => { AudioSys.click(); closeModal('modalGuide'); });
+  $('#btnSoundMenu').addEventListener('click', () => { AudioSys.ensure(); AudioSys.click(); $('#soundBox').classList.toggle('hidden'); });
+  $('#volSlider').addEventListener('input', e => { AudioSys.ensure(); AudioSys.setVol(e.target.value / 100); refreshSoundLabels(); });
+  $('#btnMute').addEventListener('click', () => { AudioSys.ensure(); AudioSys.setMute(!AudioSys.muted); refreshSoundLabels(); AudioSys.click(); });
+  $('#btnSoundTest').addEventListener('click', () => { AudioSys.ensure(); AudioSys.identify(); });
+  $('#volSlider').value = Math.round(AudioSys.vol * 100);
+  refreshSoundLabels();
+  /* انتخاب سختی */
+  $('#diffRow').querySelectorAll('.diffBtn').forEach(el => {
+    el.addEventListener('click', () => {
+      $('#diffRow').querySelectorAll('.diffBtn').forEach(x => x.classList.remove('on'));
+      el.classList.add('on');
+      G.diff = el.dataset.diff;
+      AudioSys.ensure(); AudioSys.click();
+    });
+  });
+
+  /* نوار بالا */
+  $('#btnPause').addEventListener('click', () => { AudioSys.click(); pauseGame(); });
+  $('#btnSoundTop').addEventListener('click', () => { AudioSys.ensure(); AudioSys.setMute(!AudioSys.muted); refreshSoundLabels(); AudioSys.click(); });
+
+  /* اقدامات */
+  $('#btnInvest').addEventListener('click', () => uiAct('invest'));
+  $('#btnAlert').addEventListener('click', () => uiAct('alert'));
+  $('#btnAllow').addEventListener('click', () => uiAct('allow'));
+  $('#btnIntercept').addEventListener('click', () => uiAct('intercept'));
+  $('#btnDeselect').addEventListener('click', () => { G.selected = null; renderSel(); renderList(); AudioSys.click(); });
+
+  /* فهرست اهداف */
+  $('#targetsList').addEventListener('click', e => {
+    const row = e.target.closest('.tRow');
+    if (!row) return;
+    const t = G.targets.find(x => x.id === row.dataset.id && x.state === 'alive');
+    if (t) { G.selected = t; AudioSys.click(); renderSel(); renderList(); }
+  });
+
+  /* توقف */
+  $('#btnResume').addEventListener('click', () => { AudioSys.click(); resumeGame(); });
+  $('#btnPauseGuide').addEventListener('click', () => { AudioSys.click(); openModal('modalGuide'); });
+  $('#btnQuit').addEventListener('click', () => {
+    AudioSys.click();
+    closeModal('modalPause');
+    G.paused = false;
+    G.screen = 'menu';
+    document.body.classList.remove('critical');
+    showScreen('menu');
+  });
+
+  /* فروشگاه */
+  $('#btnNextWave').addEventListener('click', () => { AudioSys.click(); closeShopAndNext(); });
+
+  /* پایان بازی */
+  $('#btnRetry').addEventListener('click', () => { AudioSys.click(); closeModal('modalOver'); startGame(G.diff); });
+  $('#btnMenu').addEventListener('click', () => {
+    AudioSys.click();
+    closeModal('modalOver');
+    G.screen = 'menu';
+    showScreen('menu');
+  });
+
+  /* رادار */
+  R.cv.addEventListener('pointerdown', radarPointer);
+  R.cv.addEventListener('pointermove', e => {
+    const rect = R.cv.getBoundingClientRect();
+    const t = canvasPick(e.clientX - rect.left, e.clientY - rect.top);
+    R.cv.style.cursor = t ? 'pointer' : 'crosshair';
+  });
+  R.cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* میان‌برهای صفحه‌کلید */
+  window.addEventListener('keydown', e => {
+    if (G.screen === 'playing' && !G.paused) {
+      if (e.key === '1') uiAct('invest');
+      else if (e.key === '2') uiAct('alert');
+      else if (e.key === '3') uiAct('allow');
+      else if (e.key === '4') uiAct('intercept');
+      else if (e.key === ' ') { e.preventDefault(); pauseGame(); }
+    }
+    if (e.key === 'Escape') {
+      if (!$('#modalGuide').classList.contains('hidden')) closeModal('modalGuide');
+      else if (G.screen === 'playing' && !G.paused) pauseGame();
+      else if (G.screen === 'playing' && G.paused) resumeGame();
+    }
+  });
+
+  /* توقف خودکار در تغییر تب */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && G.screen === 'playing' && !G.paused) pauseGame();
+  });
+
+  /* فعال‌سازی صدا با اولین تعامل کاربر */
+  document.addEventListener('pointerdown', () => AudioSys.ensure(), { once: false });
+}
+
+function init() {
+  R.init();
+  bindUI();
+  G.best = parseInt(read('sh_best', '0'), 10) || 0;
+  $('#menuBest').textContent = fa(G.best);
+  /* هم‌اندازه‌سازی بوم منو با اندازه پنجره */
+  const fit = () => {
+    const cv = $('#menuRadar');
+    cv.width = window.innerWidth;
+    cv.height = window.innerHeight;
+  };
+  fit();
+  window.addEventListener('resize', fit);
+  showScreen('menu');
+  requestAnimationFrame(frame);
+}
+
+init();
+
+/* ---------------- API توسعه/اشکال‌زدایی (غیرمرئی) ---------------- */
+window.SH = {
+  G, CFG, DIFF,
+  act: n => { const t = G.selected; if (t) ({ invest: actInvestigate, alert: actAlert, allow: actAllow, intercept: actIntercept })[n](t); },
+  select: id => { const t = G.targets.find(x => x.id === id && x.state === 'alive'); if (t) { G.selected = t; renderSel(); renderList(); } return !!t; },
+  spawn: (type, brg, dist) => spawnTarget(type, { brg, dist }),
+  set: o => { for (const k in o) { if (k === 'stats') Object.assign(G.stats, o[k]); else G[k] = o[k]; } syncTop(); renderStats(); },
+  speed: m => { G.debugMul = m; },
+  state: () => ({
+    screen: G.screen, paused: G.paused, level: G.level, score: G.score, credits: G.credits,
+    ammo: G.ammo, integrity: G.integrity, missiles: G.missiles.length,
+    wave: { spawned: G.wave.spawned, total: G.wave.total, done: G.wave.done, plan: G.wave.plan.slice() },
+    stats: Object.assign({}, G.stats),
+    targets: G.targets.map(t => ({ id: t.id, type: t.trueType, state: t.state, d: Math.round(hyp(t.x, t.y)), detected: t.detected })),
+  }),
+  gameOver: () => gameOver('res'),
+};
+</script>
+</body>
+</html>
